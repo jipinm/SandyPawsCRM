@@ -1,0 +1,96 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: #fdfcf9;
+  color: #201a18;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+.booking-form-content {
+  background-color: #f6f3ee;
+}
+
+.booking-form .booking-section {
+  border-color: #dcd4ca;
+  background-color: #fff;
+  box-shadow: 0 1px 3px rgba(32, 26, 24, 0.06);
+}
+
+.booking-form .booking-pet {
+  border-color: #d6cec4;
+  background-color: #fff;
+  box-shadow: 0 1px 2px rgba(32, 26, 24, 0.05);
+}
+
+.booking-form .booking-pet-header {
+  background-color: #f4f0ea;
+}
+
+.booking-form .booking-vaccine-section {
+  border-color: #ded6cc;
+}
+
+.booking-form input,
+.booking-form select,
+.booking-form textarea,
+.booking-form [aria-label^="Country calling code:"] {
+  border: 1px solid #c9c1b8;
+  border-radius: 6px;
+  background-color: #fff;
+  box-shadow: inset 0 1px 2px rgba(32, 26, 24, 0.04);
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+.booking-form input:hover:not(:disabled),
+.booking-form select:hover:not(:disabled),
+.booking-form textarea:hover,
+.booking-form [aria-label^="Country calling code:"]:hover {
+  border-color: #b6aa9d;
+}
+
+.booking-form input:focus-visible,
+.booking-form select:focus-visible,
+.booking-form textarea:focus-visible,
+.booking-form [aria-label^="Country calling code:"]:focus-visible {
+  border-color: #c93a0a;
+  box-shadow: 0 0 0 3px rgba(201, 58, 10, 0.16);
+  outline: none;
+}
+
+.booking-form input:disabled,
+.booking-form select:disabled {
+  background-color: #f3f0ec;
+  color: #716a65;
+}
+
+.booking-form .booking-picker summary,
+.booking-form .booking-picker-panel {
+  border-color: #c9c1b8;
+  background-color: #fff;
+}
+
+@layer components {
+  .shadow-c {
+    box-shadow: 0 1px 2px rgba(32, 26, 24, 0.05), 0 6px 18px rgba(32, 26, 24, 0.05);
+  }
+}
+
+/* Highlight flash for a newly saved or submitted row. All other motion is in Framer Motion. */
+@keyframes fl {
+  0%, 60% { background: #fff1ea; }
+  100% { background: transparent; }
+}
+.fl { animation: fl 2.2s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fl { animation-duration: 0.01ms; }
+}

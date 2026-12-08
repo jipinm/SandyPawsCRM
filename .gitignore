@@ -1,0 +1,35 @@
+# Environment files and secrets; retain only safe templates.
+.env*
+!.env.example
+!.env.*.example
+
+# Dependencies, build output, and packaged distributions.
+node_modules/
+dist/
+*.zip
+
+# Logs and temporary files.
+*.log
+*.tmp
+*.swp
+*.bak
+
+# OS and IDE files.
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/
+
+# Private keys and certificates.
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+
+# Separate prototype repository and non-deployment archives.
+frontend-prototype/
+references/
+URS-files/

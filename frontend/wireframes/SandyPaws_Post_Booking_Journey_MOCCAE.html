@@ -1,0 +1,1194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SandyPaws CRM | Post-Booking wireframes</title>
+<style>
+:root{font:16px system-ui,sans-serif;color:#192d43;background:#f2f5f8;--nav:#172b43;--blue:#245787;--muted:#50657b;--line:#d3dee8;--soft:#eaf1f7;--white:#fff}
+*{box-sizing:border-box}body{margin:0}body:has(dialog[open]){overflow:hidden}[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(1.75rem,4vw,2.5rem);letter-spacing:-.045em}h2{font-size:1.18rem}h3{font-size:1rem}small,.muted{color:var(--muted);font-size:.875rem;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.55}
+:focus-visible{outline:3px solid #4684ba;outline-offset:2px}
+header.brand{background:var(--nav);color:white}.brand>div{max-width:1260px;margin:auto;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px}.brand strong{letter-spacing:.01em}.brand span{color:#d4e2f1;font-size:.875rem}
+main{max-width:1260px;margin:auto;padding:30px 24px 52px}.heading{margin-bottom:22px}.heading p{margin-top:5px}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.stack{display:grid;gap:14px}
+.panel,.metric{border:1px solid var(--line);background:white;border-radius:12px;padding:19px}.panel h2 + p,.panel h3 + p{margin-top:5px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.metric{display:grid;gap:5px;text-align:left}.metric strong{font-size:1.55rem}.metric:hover,.metric[aria-pressed=true]{border-color:#7da1c1;background:#edf5fc}
+label{font-size:.9rem;font-weight:650;min-width:0}input:not([type=checkbox]),select,textarea{display:block;width:100%;margin-top:5px;padding:8px 10px;border:1px solid #a8bbcc;border-radius:6px;background:white;min-height:42px}
+textarea{resize:vertical}.filters,.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}.filters{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr)}.wide{grid-column:1/-1}.checks{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:7px}.checks label{display:flex;align-items:center;gap:5px}
+.btn{min-height:40px;border:1px solid #b8cbdb;border-radius:7px;padding:7px 13px;background:white;font-weight:650}.btn:hover{background:#edf5fc}.primary{background:var(--blue);border-color:var(--blue);color:white}.primary:hover{background:#193f64}.link{background:none;border:0;padding:4px 0;color:#1e5283;font-weight:700;text-align:left}.link:hover{text-decoration:underline}
+.table-scroll{overflow-x:auto;margin-top:14px}table{border-collapse:collapse;width:100%;text-align:left;white-space:nowrap}th,td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--muted);font-size:.85rem;background:#f4f7fa}td{font-size:.9rem}tbody tr:last-child td{border-bottom:0}
+.tag{display:inline-block;border-radius:16px;padding:4px 9px;font-size:.8rem;font-weight:700;color:#244e76;background:#e5eff9;white-space:nowrap}.pending,.warning{color:#764800;background:#fff1d4}.active{color:#245740;background:#e3f3e9}
+.case-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(240px,1fr);gap:16px;align-items:start}.case-nav{display:grid;gap:8px}.case-nav button{text-align:left;display:flex;justify-content:space-between;align-items:center;gap:8px}.case-nav button span{color:var(--muted);font-size:.8rem;font-weight:500;text-align:right}
+.step-list{padding-left:22px;margin:10px 0 0}.step-list li{padding:4px 0}.step-list [aria-current=step]{font-weight:750;color:#245787}
+.module-list,.detail-item{border:1px solid var(--line);border-radius:8px;padding:12px}.module-list:empty{display:none}.module-list>*+*{margin-top:8px}.detail-item h3{margin-bottom:4px}.detail-item p,.contact{overflow-wrap:anywhere}
+dl{display:grid;grid-template-columns:minmax(105px,1fr) 2fr;gap:8px;margin:12px 0 0;font-size:.9rem}dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+.notice{padding:10px 12px;border-radius:8px;background:#e3f3e9;color:#245740;margin-bottom:14px}.callout{padding:10px 12px;border-radius:8px;background:#edf3fa;color:#2d4e6e}.warn{background:#fff1d4;color:#764800}
+dialog{width:min(850px,calc(100% - 34px));max-width:none;max-height:calc(100dvh - 34px);padding:0;border:1px solid var(--line);border-radius:14px;color:inherit;background:#f2f5f8;overflow:hidden;box-shadow:0 16px 72px #152c4555}
+dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}dialog::backdrop{background:#14284055;backdrop-filter:blur(3px)}
+.modal-head,.modal-foot{padding:14px 18px;background:white}.modal-head{border-bottom:1px solid var(--line)}.modal-foot{border-top:1px solid var(--line);justify-content:flex-end}
+#editor{min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px 18px}.module-content{display:grid;gap:12px}.module-content h3{margin-bottom:8px}.subcard{padding:12px;border:1px solid var(--line);background:white;border-radius:8px}.subcard .row{margin-bottom:8px}
+.error{color:#9b2634;font-weight:650}.blank{padding:16px 0;color:var(--muted)}.leg-status{margin-top:10px}
+.feedback-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.flight-choice{border:0;margin:0;padding:0;min-width:0}.flight-choice legend{font-weight:650;font-size:.9rem}.flight-choice .checks{margin-top:5px}
+.visit-group{border:0;margin:0;padding:0;min-width:0}.visit-group legend{font-weight:650;margin-bottom:8px}.visit-group:disabled input,.visit-group:disabled select,.visit-group:disabled textarea{background:#f1f5f8}
+.pre-pet{border:1px solid var(--line);border-radius:8px;padding:12px}.pre-pet h3,.pre-pet h4,.vaccine-picker summary{margin:0}
+.vaccine-picker summary{cursor:pointer;border:1px solid #a8bbcc;border-radius:6px;padding:8px 10px;font-size:.9rem;font-weight:650}
+.vaccine-picker[open] summary{border-radius:6px 6px 0 0}.vaccine-panel{border:1px solid #a8bbcc;border-top:0;border-radius:0 0 6px 6px;padding:10px}
+.vaccine-options{max-height:12rem;overflow:auto}.vaccine-options button{display:block;width:100%;text-align:left;border:0;background:white;padding:8px;overflow-wrap:anywhere}
+.vaccine-options button:hover,.vaccine-options button:focus-visible{background:var(--soft)}
+@media(max-width:760px){.case-layout{grid-template-columns:1fr}.case-nav,.metrics{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){main,.brand>div{padding-inline:14px}.metrics{gap:6px}.metric,.panel{padding:10px}.metric span{font-size:.78rem}.filters,.fields,.case-nav{grid-template-columns:1fr}.modal-head,.modal-foot,#editor{padding:10px}dl{grid-template-columns:minmax(95px,1fr) 2fr}}
+</style>
+</head>
+<body>
+<header class="brand"><div><strong>SandyPaws CRM</strong><span>UAE exports · Interactive wireframe</span></div></header>
+<main>
+  <p id="notice" class="notice" role="status" hidden></p>
+  <section id="queue">
+    <div class="heading row">
+      <div><h1>Post-Booking Work Queue</h1><p class="muted">Review export cases, confirm down payments, and coordinate Operations.</p></div>
+      <button id="open-returns" type="button" class="btn">Pre-Booking returns</button>
+    </div>
+    <div id="metrics" class="metrics" aria-label="Filter by workflow stage"></div>
+    <div class="panel">
+      <div class="filters">
+        <label>Find a case<input id="search" type="search" placeholder="Case ID, client or pet name"></label>
+        <label>Stage<select id="stage"><option value="">All stages</option></select></label>
+        <label>Assignment<select id="assignment"><option value="">All assignments</option></select></label>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th scope="col">Case</th><th scope="col">Client</th><th scope="col">Pets</th><th scope="col">Travel mode</th><th scope="col">Status</th><th scope="col">Next step</th></tr></thead>
+          <tbody id="queue-rows"></tbody>
+        </table>
+      </div>
+      <p id="no-cases" class="blank" hidden>No cases match these filters.</p>
+    </div>
+  </section>
+  <section id="case" hidden></section>
+  <section id="returns" hidden>
+    <button id="close-returns" type="button" class="link">Back to work queue</button>
+    <div class="heading"><h1 id="returns-title" tabindex="-1">Pre-Booking Returns</h1></div>
+    <div id="returned-list" class="stack"></div>
+  </section>
+</main>
+<dialog id="modal" aria-labelledby="modal-title">
+  <header class="modal-head row"><div><h2 id="modal-title" tabindex="-1" autofocus></h2><p class="muted" id="modal-case"></p></div><button class="btn" id="close" type="button" aria-label="Close editor">×</button></header>
+  <form id="editor"><div id="content" class="module-content"></div><p id="error" class="error" role="alert" hidden></p></form>
+  <footer class="modal-foot row">
+    <button id="cancel" class="btn" type="button">Close</button>
+    <button class="btn primary" id="save" type="submit" form="editor"></button>
+  </footer>
+</dialog>
+<script>
+  const $ = id => document.getElementById(id);
+  const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  }[char]));
+  const placeholder = '—';
+  const REVIEW = 0;
+  const REQUEST = 1;
+  const AWAIT_PAYMENT = 2;
+  const ACTIVE = 3;
+  const stages = ['Pending Review', 'Pending Down Payment Request', 'Awaiting Down Payment from Customer', 'Operations Active'];
+  const requestChannels = ['Email', 'WhatsApp', 'Call', 'Message'];
+  const teams = ['Post-Booking', 'Accounts', 'Information Gathering', 'Ground Logistics'];
+  const staff = {
+    'Post-Booking':['Rana Ali'], Accounts:['Samir Das'],
+    'Information Gathering':['Sara Noor'], 'Ground Logistics':['Omar Malik (PRO)', 'Leena Thomas (PRO)']
+  };
+  const modes = {cabin:'In-cabin', baggage:'Excess baggage', cargo:'Manifest cargo', jet:'Private jet', land:'Land transport'};
+  const existingClients = [
+    ['Maya Chen','maya@example.com','+971 50 000 0101','Dubai Marina, Dubai, UAE'],
+    ['Hannah Brooks','hannah@example.com','+971 50 000 0102','Jumeirah, Dubai, UAE'],
+    ['Dev Patel','dev@example.com','+971 50 000 0103','Al Reem Island, Abu Dhabi, UAE'],
+    ['Omar Mansour','omar@example.com','+971 50 000 0104','Mirdif, Dubai, UAE'],
+    ['Noor Karim','noor@example.com','+971 50 000 0105','Al Zahia, Sharjah, UAE']
+  ];
+  const vaccineStatuses = ['Unconfirmed','Pending','Completed'];
+  const breedVaccines = {
+    Dog:{'Labrador Retriever':['Rabies','DHPP'],'Golden Retriever':['Rabies','DHPP'],Poodle:['Rabies','DHPP']},
+    Cat:{'Domestic Shorthair':['Rabies','FVRCP'],Persian:['Rabies','FVRCP'],Ragdoll:[]}
+  };
+  const vaccineCatalog = new Set(['Rabies','DHPP','FVRCP','Bordetella','Leptospirosis']);
+  const vaccineKey = name => name.trim().replace(/\s+/g,' ').toLowerCase();
+  const pet = (name,type,breed,vaccines) => ({
+    name,type,breed,vaccines:vaccines.split(' · ').map(entry => {
+      const splitAt = entry.lastIndexOf(' ');
+      const status = entry.slice(splitAt + 1);
+      return {name:entry.slice(0,splitAt),status:status[0].toUpperCase() + status.slice(1)};
+    })
+  });
+  const addressFields = [
+    ['addressLine1','Address line 1',125,true],['addressLine2','Address line 2 (optional)',125],
+    ['city','City',70,true],['region','Emirate / State / Province (optional)',70],
+    ['postalCode','Postal code (optional)',20],['country','Country',60,true]
+  ];
+  const cases = [
+    {id:'PB-1042', pre:'PRE-2042', client:0, mode:'cargo', stage:REVIEW, pets:[
+      pet('Luna','Dog','Labrador Retriever','Rabies completed · DHPP pending'),
+      pet('Milo','Cat','Domestic Shorthair','Rabies completed · FVRCP completed')]},
+    {id:'PB-1041', pre:'PRE-2041', client:1, mode:'cabin', stage:AWAIT_PAYMENT, pets:[
+      pet('Poppy','Cat','Persian','Rabies completed · FVRCP completed')]},
+    {id:'PB-1040', pre:'PRE-2040', client:2, mode:'cargo', stage:ACTIVE, pets:[
+      pet('Rio','Dog','Poodle','Rabies completed'),pet('Nala','Cat','Domestic Shorthair','Rabies completed')]},
+    {id:'PB-1039', pre:'PRE-2039', client:3, mode:'land', stage:ACTIVE, pets:[
+      pet('Zuri','Dog','Golden Retriever','Rabies completed')]},
+    {id:'PB-1038', pre:'PRE-2038', client:4, mode:'jet', stage:REQUEST, pets:[
+      pet('Coco','Cat','Persian','Rabies pending')]}
+  ].map(item => {
+    const client = existingClients[item.client];
+    const [addressLine1,city,country] = client[3].split(', ');
+    return {
+      ...item, client, address:{addressLine1,city,country}, movement:'Export', preferences:'',
+      journeys:[], visits:[], tasks:[],
+      approved:item.stage > REVIEW ? {by:'Rana Ali',at:'30 Nov 2026, 09:20 GST'} : null,
+      requested:item.stage >= AWAIT_PAYMENT ? {channel:'Email',by:'Samir Das',at:'30 Nov 2026, 09:35 GST'} : null,
+      paid:item.stage === ACTIVE ? {by:'Samir Das',at:'30 Nov 2026, 10:05 GST'} : null
+    };
+  });
+  const sampleFlights = [
+    {flight:'SP101',awb:'000-12345675',carrier:'Sample Cargo',country:'GB',city:'London',modes:['cargo'],legs:[
+      {flight:'SP101',from:'DXB',to:'CDG',depart:'2027-01-01T06:00',arrive:'2027-01-01T10:30',departureZone:'Asia/Dubai',arrivalZone:'Europe/Paris'},
+      {flight:'SP214',from:'CDG',to:'LHR',depart:'2027-01-01T13:05',arrive:'2027-01-01T13:30',departureZone:'Europe/Paris',arrivalZone:'Europe/London'}
+    ]},
+    {flight:'SP202',pnr:'SP2ABC',carrier:'Sample Airlines',country:'GB',city:'London',modes:['cabin','baggage','jet'],legs:[
+      {flight:'SP202',from:'DXB',to:'LHR',depart:'2027-01-16T09:10',arrive:'2027-01-16T13:20',departureZone:'Asia/Dubai',arrivalZone:'Europe/London'}
+    ]}
+  ];
+
+  cases[2].journeys.push({
+    month:'2027-01', pets:['0','1'], country:'GB', city:'London', zone:'Europe/London',
+    origin:'DXB', destination:'LHR', awb:'000-12345675', ticket:'', cargoType:'Commercial',
+    booked:true, flight:'SP101', carrier:'Sample Cargo',
+    departure:'2027-01-01T06:00', arrival:'2027-01-01T13:30',
+    legs:sampleFlights[0].legs,
+    receiver:{choice:'Agent pickup',agent:'Harbor Pet Receiving',status:'Pending'}, checkin:null
+  });
+  cases[3].journeys.push({
+    month:'2027-02',pets:['0'],country:'OM',city:'Muscat',zone:'Asia/Muscat',
+    vehicle:'Car',roadOrigin:'Dubai',roadDestination:'Muscat',legs:[],receiver:null,checkin:null
+  });
+
+  const agents = [
+    {name:'Harbor Pet Receiving', contact:'ops@harbor.example'},
+    {name:'Meadow Pet Services', contact:'+44 20 0000 0100'}
+  ];
+  const holidays = [
+    {country:'GB',date:'2027-01-01',name:'New Year’s Day'},
+    {country:'GB',date:'2027-12-25',name:'Christmas Day'}
+  ];
+  const modules = {
+    payment:'Down Payment Confirmation', journey:'Journey & Itinerary', moccae:'MOCCAE Inspection',
+    checkin:'Flight-Day Check-in & Transfer', receiver:'Destination Receiver & Handover', tasks:'Tasks & Assignments'
+  };
+  const status = value => '<span class="tag ' + (value === ACTIVE ? 'active' : value === REVIEW ? 'pending' : '') + '">' + stages[value] + '</span>';
+  const optionList = (items, selected) => items.map(entry => {
+    const [value,label] = Array.isArray(entry) ? entry : [entry,entry];
+    return '<option value="' + escape(value) + '"' + (String(value) === String(selected) ? ' selected' : '') + '>' + escape(label) + '</option>';
+  }).join('');
+  const input = (name,label,value='',type='text',attrs='') =>
+    '<label>' + escape(label) + '<input type="' + type + '" name="' + name + '" value="' + escape(value) + '" ' + attrs + '></label>';
+  const select = (name,label,options,value='',attrs='') =>
+    '<label>' + escape(label) + '<select name="' + name + '" ' + attrs + '>' + optionList(options,value) + '</select></label>';
+  const notes = (name,label,value='') =>
+    '<label class="wide">' + escape(label) + '<textarea name="' + name + '" rows="2" maxlength="500">' + escape(value) + '</textarea></label>';
+  const choices = (name,label,items,value,attrs='') => select(name,label,[['','Select an option'],...items],value,attrs);
+  const textOrDash = value => escape(value || placeholder);
+  const stamp = () => new Intl.DateTimeFormat('en-GB',{
+    dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Dubai'
+  }).format(new Date()) + ' GST';
+  const audit = record => record ? record.by + ' · ' + record.at : 'Pending';
+  const requestAudit = record => [record?.channel, audit(record)].filter(Boolean).join(' · ');
+  let current;
+  let activeEditor;
+
+  function assignmentFor(item) {
+    if (item.stage === REVIEW) return ['Operations','Post-Booking'];
+    if (item.stage === REQUEST || item.stage === AWAIT_PAYMENT) return ['Accounts'];
+    return [...new Set(item.tasks.filter(task => !['Completed','Reassigned'].includes(task.status))
+      .flatMap(task => [task.team,task.assignee]).filter(Boolean))];
+  }
+
+  function nextAction(item) {
+    const step = (label,department = 'Operations',detail = '') => ({label,department,detail});
+    if (item.stage === REVIEW) return step('Review intake');
+    if (item.stage === REQUEST) return step('Request down payment from client','Accounts');
+    if (item.stage === AWAIT_PAYMENT) return step('Confirm down payment','Accounts');
+
+    const land = item.mode === 'land';
+    if (!item.journeys.length) return step('Book journey and confirm itinerary');
+    if (land && item.journeys.some(journey => !journey.roadDepart || !journey.roadArrive)) {
+      return step('Schedule land transport','Ground Logistics');
+    }
+    if (!land && item.journeys.some(journey => !journey.booked)) return step('Book journey and confirm itinerary');
+
+    const scheduledVisit = item.visits.find(visit => visit.appointment && visit.confirmation !== 'Declined');
+    if (!scheduledVisit) return step('Schedule MOCCAE visit');
+    const appointment = 'Appointment: ' + prettyTime(scheduledVisit.appointment);
+    if (scheduledVisit.confirmation !== 'Confirmed') return step('Confirm MOCCAE visit with client','Operations',appointment);
+    const pickup = moccaeUnlockField(scheduledVisit.arrangement) === 'pickedUp';
+    if (!scheduledVisit[moccaeUnlockField(scheduledVisit.arrangement)]) {
+      return step(pickup ? 'Pick up pets for MOCCAE visit' : 'Attend MOCCAE visit',
+        pickup ? 'Ground Logistics' : 'Operations',appointment);
+    }
+    const approved = new Set(item.visits.filter(visit => visit.confirmation === 'Confirmed')
+      .flatMap(visit => Object.entries(visit.pets ?? {}).filter(([,outcome]) => outcome.approval === 'Approved').map(([petId]) => petId)));
+    if (item.journeys.some(journey => journey.pets.some(petId => !approved.has(petId)))) {
+      const needsFollowUp = Object.values(scheduledVisit.pets ?? {}).some(outcome => outcome.approval === 'Not approved');
+      return step(needsFollowUp ? 'Follow up on MOCCAE approval' : 'Record MOCCAE inspection outcomes','Operations',appointment);
+    }
+
+    if (!land) {
+      const incompleteCheckin = item.journeys.find(({checkin}) =>
+        !checkin || (item.mode === 'cargo' ? !checkin.cargoChoice : !checkin.assistance || !checkin.taxi));
+      if (incompleteCheckin) return step('Set up flight-day check-in and transfer');
+      if (item.journeys.some(({checkin}) => checkin.confirmation !== 'Confirmed')) {
+        return step('Confirm flight-day check-in with client');
+      }
+      if (item.journeys.some(({checkin}) => (checkin.taxi === 'Yes' || checkin.cargoChoice === 'SandyPaws pickup') &&
+        (!checkin.pickupAt || !checkin.pickup || (checkin.cargoChoice === 'SandyPaws pickup' && !checkin.task)))) {
+        return step('Complete flight-day transfer arrangements','Ground Logistics');
+      }
+    }
+    if (item.journeys.some(({receiver}) => !receiver)) return step('Arrange destination pickup');
+    if (item.journeys.some(({receiver}) => receiver.choice === 'Agent pickup' && receiver.status !== 'Confirmed')) {
+      return step('Confirm destination agent pickup');
+    }
+    const task = item.tasks.find(task => !['Completed','Reassigned'].includes(task.status));
+    return task ? step(task.type,task.team) : step('Verify destination handover');
+  }
+
+  function nextActionCell(item) {
+    const {label,department,detail} = nextAction(item);
+    return '<td>' + escape(label) + '<br><small>by ' + escape(department) +
+      (detail ? ' · ' + escape(detail) : '') + '</small></td>';
+  }
+
+  function renderQueue() {
+    const query = $('search').value.trim().toLowerCase();
+    const stage = $('stage').value;
+    const assignment = $('assignment').value;
+    const activeCases = cases.filter(item => !item.returned);
+    const returnCount = cases.length - activeCases.length;
+    $('open-returns').textContent = 'Pre-Booking returns (' + returnCount + ')';
+    $('metrics').innerHTML = stages.map((label,index) =>
+      '<button type="button" class="metric" data-filter="' + index + '" aria-pressed="' + (stage === String(index)) + '">' +
+        '<span>' + label + '</span><strong>' + activeCases.filter(item => item.stage === index).length + '</strong></button>'
+    ).join('');
+    const visible = activeCases.filter(item => {
+      const searchText = [item.id,item.pre,item.client[0],...item.pets.map(p => p.name)].join(' ').toLowerCase();
+      const owners = assignmentFor(item);
+      return searchText.includes(query) && (!stage || String(item.stage) === stage) &&
+        (!assignment || (assignment === 'Unassigned' ? !owners.length : owners.includes(assignment)));
+    });
+    $('queue-rows').innerHTML = visible.map(item =>
+      '<tr><td><button type="button" class="link" data-case="' + item.id + '" aria-label="Open case ' + item.id + '">' + item.id +
+      '</button><br><small>' + item.pre + '</small></td><td>' + escape(item.client[0]) + '</td><td>' +
+      escape(item.pets.map(p => p.name).join(', ')) + '</td><td>' + modes[item.mode] + '</td><td>' + status(item.stage) +
+      '</td>' + nextActionCell(item) + '</tr>'
+    ).join('');
+    $('no-cases').hidden = visible.length > 0;
+  }
+
+  function renderCase(focus = false) {
+    const [name,email,phone,address] = current.client;
+    const ready = current.stage === ACTIVE;
+    const details = [
+      ['payment', current.paid ? 'Confirmed' : current.requested ? 'Waiting for customer' : current.approved ? 'Request pending' : 'After intake approval', current.stage > REVIEW],
+      ['journey', current.journeys.length + ' saved', ready],
+      ['moccae', current.visits.length + ' saved', ready],
+      ['checkin', current.mode === 'land' ? 'Air journeys only' : current.journeys.filter(j => j.checkin).length + ' arranged', ready && current.mode !== 'land' && !!current.journeys.length],
+      ['receiver', current.journeys.filter(j => j.receiver).length + ' arranged', ready && !!current.journeys.length],
+      ['tasks', current.tasks.filter(t => t.status !== 'Reassigned').length + ' tasks', ready]
+    ];
+    $('case').innerHTML =
+      '<button type="button" class="link" data-queue>Back to work queue</button><div class="heading row">' +
+      '<div><h1 tabindex="-1">' + current.id + ' · ' + escape(name) + '</h1><p class="muted">' + current.pre + ' · UAE export · ' + modes[current.mode] + '</p></div>' +
+      status(current.stage) + '</div><div class="case-layout"><div class="stack">' +
+      '<article class="panel"><div class="row"><h2>Intake &amp; payment</h2>' +
+      (current.stage === REVIEW ? '<div class="row"><button type="button" class="btn primary" data-module="approval">Approve intake</button>' +
+        '<button type="button" class="btn" data-module="returnIntake">Cancel intake</button></div>' :
+        !ready ? '<button type="button" class="btn primary" data-module="payment">' +
+        (current.stage === REQUEST ? 'Record payment request' : 'Review down payment') + '</button>' : '') +
+      '</div><ol class="step-list">' + stages.map((stage,index) =>
+        '<li' + (index === current.stage ? ' aria-current="step"' : '') + '>' + stage + '</li>'
+      ).join('') + '</ol><dl><dt>Intake approval</dt><dd>' + escape(audit(current.approved)) + '</dd>' +
+      '<dt>Down payment requested</dt><dd>' + escape(requestAudit(current.requested)) + '</dd>' +
+      '<dt>Down payment</dt><dd>' + escape(audit(current.paid)) + '</dd></dl></article>' +
+      (current.lastReturn ? '<article class="panel stack"><h2>Previous intake feedback</h2><p class="feedback-text">' +
+        escape(current.lastReturn.feedback) + '</p><p class="muted">Returned by ' +
+        escape(audit(current.lastReturn)) + '</p></article>' : '') +
+      '<article class="panel"><h2>Client details</h2><dl><dt>Name</dt><dd>' + escape(name) + '</dd><dt>Email</dt><dd>' + escape(email) +
+      '</dd><dt>Phone</dt><dd>' + escape(phone) + '</dd><dt>Address</dt><dd>' + escape(address) + '</dd></dl></article>' +
+      '<article class="panel stack"><h2>Travelling pets</h2>' + current.pets.map(p =>
+        '<div class="detail-item"><h3>' + escape(p.name) + '</h3><p class="muted">' + escape(p.type + ' · ' + p.breed) +
+        '</p><p class="muted">' + escape(p.vaccines.map(v => v.name + ' ' + v.status.toLowerCase()).join(' · ')) + '</p></div>'
+      ).join('') + '</article>' +
+      (current.journeys.length ? '<article class="panel stack"><h2>Journeys</h2>' + current.journeys.map((j,i) =>
+        '<div class="detail-item"><h3>' + escape(journeyTitle(j,i)) + '</h3><p class="muted">' +
+        escape(j.pets.map(index => current.pets[index].name).join(', ') || 'Pets to be assigned') + '</p><p class="muted">' +
+        escape(j.booked ? 'Flight booked · ' + prettyTime(j.departure) : j.month || 'Travel month to be planned') + '</p></div>'
+      ).join('') + '</article>' : '') + '</div>' +
+      '<aside class="panel stack"><h2>Case workspace</h2>' +
+      (!ready ? '<p class="muted">Operations opens after Accounts confirms the down payment.</p>' :
+        !current.journeys.length ? '<p class="muted">Save a journey to open its check-in and receiver arrangements.</p>' : '') +
+      '<nav class="case-nav" aria-label="Case workspace">' + details.map(([id,note,enabled]) =>
+        '<button type="button" class="btn" data-module="' + id + '"' + (enabled ? '' : ' disabled') + '>' +
+        modules[id] + '<span>' + note + '</span></button>'
+      ).join('') + '</nav></aside></div>';
+    $('queue').hidden = true;
+    $('case').hidden = false;
+    if (focus) {
+      $('case').querySelector('h1').focus();
+      window.scrollTo(0,0);
+    }
+  }
+
+  function journeyTitle(journey,index) {
+    const route = current.mode === 'land'
+      ? [journey.roadOrigin,journey.roadDestination] : [journey.origin,journey.destination];
+    const parts = route.filter(Boolean);
+    return 'Journey ' + (index + 1) + (parts.length ? ' · ' + parts.join(' → ') : '');
+  }
+
+  function showNotice(message) {
+    $('notice').textContent = message;
+    $('notice').hidden = !message;
+  }
+
+  function showReturns() {
+    const returned = cases.filter(item => item.returned)
+      .sort((a,b) => b.returned.timestamp - a.returned.timestamp);
+    $('returned-list').innerHTML = returned.length ? returned.map(item =>
+      '<article class="panel stack"><div class="row"><div><h2>' +
+      '<button type="button" class="link" data-edit-return="' + escape(item.pre) +
+      '" aria-label="Edit Pre-Booking ' + escape(item.pre) + ' · ' + escape(item.client[0]) + '">' +
+      escape(item.pre + ' · ' + item.client[0]) + '</button></h2><p class="muted">' +
+      escape(item.pets.map(pet => pet.name).join(', ')) + ' · ' + escape(item.id) +
+      '</p></div><span class="tag pending">Returned to Pre-Booking</span></div>' +
+      '<div><h3>Cancellation feedback</h3><p class="feedback-text">' + escape(item.returned.feedback) + '</p></div>' +
+      '<p class="muted">Assigned to ' + escape(item.returned.team) + ' team · Returned by ' +
+      escape(audit(item.returned)) + '</p></article>'
+    ).join('') : '<p class="panel muted">No intake requests have been returned to Pre-Booking.</p>';
+    $('queue').hidden = true;
+    $('case').hidden = true;
+    $('returns').hidden = false;
+    $('returns-title').focus();
+    window.scrollTo(0,0);
+  }
+
+  function openModule(type, trigger) {
+    const index = type === 'journey' ? (current.journeys.length ? '0' : '') :
+      type === 'moccae' ? (current.visits.length ? '0' : '') : type === 'tasks' ? '' : '0';
+    activeEditor = {type,trigger,index};
+    $('modal-case').textContent = (type === 'editPreBooking' ? current.pre : current.id) + ' · ' + current.client[0];
+    renderEditor();
+    $('modal').showModal();
+    $('editor').scrollTop = 0;
+    if (type === 'returnIntake') $('content').querySelector('[name="cancellationFeedback"]').focus();
+  }
+
+  function renderEditor() {
+    const {type,index} = activeEditor;
+    const views = {approval:approvalEditor, returnIntake:returnIntakeEditor, payment:paymentEditor, journey:journeyEditor,
+      moccae:moccaeEditor, checkin:checkinEditor, receiver:receiverEditor, tasks:tasksEditor, editPreBooking:preBookingEditor};
+    const [html,saveLabel] = views[type](index);
+    const titles = {approval:'Approve Intake', returnIntake:'Cancel Intake', editPreBooking:'Edit Pre-Booking'};
+    $('modal-title').textContent = titles[type] ??
+      (type === 'payment' && current.stage === REQUEST ? 'Down Payment Request' : modules[type]);
+    $('content').innerHTML = html;
+    $('save').textContent = saveLabel;
+    $('save').hidden = !saveLabel;
+    if (type === 'journey' && current.mode !== 'land') {
+      updateJourneyRequirements();
+      renderFlightLookup();
+    }
+    if (type === 'moccae') updateMoccaeForm();
+    if (type === 'editPreBooking') {
+      current.pets.forEach(addPreBookingPet);
+      $('add-pre-pet').addEventListener('click',() => addPreBookingPet({}).querySelector('[name="petName"]').focus());
+    }
+    reportError('');
+  }
+
+  function approvalEditor() {
+    return ['<p class="callout">Approving intake puts the case in the Accounts queue as Pending Down Payment Request.</p>', 'Approve intake'];
+  }
+
+  function returnIntakeEditor() {
+    return [
+      '<p class="callout">The task will be assigned to the <strong>Pre-Booking team</strong> with your feedback.</p>' +
+      '<label>Reason for cancelling intake <textarea name="cancellationFeedback" rows="4" maxlength="500" required></textarea></label>',
+      'Cancel intake and return to Pre-Booking'
+    ];
+  }
+
+  function preBookingEditor() {
+    const [name,email,phone] = current.client;
+    const address = addressFields.map(([key,label,max,required]) =>
+      input(key,label,current.address[key],'text','maxlength="' + max + '"' + (required ? ' required' : ''))
+    ).join('');
+    return [
+      '<section class="subcard callout"><h3>Cancellation feedback</h3><p class="feedback-text">' +
+      escape(current.returned.feedback) + '</p></section>' +
+      '<section class="subcard"><h3>Client details</h3><div class="fields">' +
+      input('clientName','Client name',name,'text','maxlength="150" required') +
+      input('phone','Phone number',phone,'tel','maxlength="30" required') +
+      input('email','Email',email,'email','maxlength="254" required') + address + '</div></section>' +
+      '<section class="subcard"><h3>Travel details</h3><div class="fields">' +
+      choices('movement','Movement direction',['Import','Export'],current.movement,'required') +
+      choices('mode','Travel mode',Object.entries(modes),current.mode,'required') +
+      '<label class="wide">Travel preferences (optional)<textarea name="preferences" rows="2" maxlength="1000">' +
+      escape(current.preferences) + '</textarea></label></div></section>' +
+      '<section class="subcard stack"><div class="row"><h3>Pets travelling</h3><span id="pre-pet-count" class="tag" aria-live="polite"></span></div>' +
+      '<div id="pre-pets" class="stack"></div><button id="add-pre-pet" class="btn" type="button">+ Add another pet</button></section>',
+      'Update and assign to Operations'
+    ];
+  }
+
+  function updatePreBookingPets() {
+    const pets = [...$('pre-pets').children];
+    $('pre-pet-count').textContent = pets.length + (pets.length === 1 ? ' pet' : ' pets');
+    pets.forEach((card,index) => {
+      const name = card.querySelector('[name="petName"]').value.trim();
+      const title = 'Pet ' + (index + 1) + (name ? ' · ' + name : '');
+      card.querySelector('h3').textContent = title;
+      const remove = card.querySelector('[data-remove-pre-pet]');
+      remove.hidden = pets.length === 1;
+      remove.setAttribute('aria-label','Remove ' + title);
+    });
+  }
+
+  function addPreBookingPet(pet) {
+    const card = document.createElement('article');
+    card.className = 'pre-pet stack';
+    const types = [...new Set(['Dog','Cat','Other',pet.type].filter(Boolean))];
+    const breeds = [...new Set([...Object.keys(breedVaccines[pet.type] ?? {}),pet.breed].filter(Boolean))];
+    card.innerHTML = '<div class="row"><h3></h3><button class="btn" type="button" data-remove-pre-pet>Remove pet</button></div>' +
+      '<div class="fields">' + input('petName','Pet name (optional)',pet.name,'text','maxlength="150"') +
+      choices('petType','Pet type',types,pet.type,'required') +
+      select('breed','Breed (optional)',[['','Select breed'],...breeds],pet.breed,breeds.length ? '' : 'disabled') +
+      '</div><h4>Vaccination checklist</h4><div class="stack pre-vaccines"></div>' +
+      '<details class="vaccine-picker"><summary>Search or enter a vaccine name</summary><div class="vaccine-panel">' +
+      input('vaccineSearch','Vaccine name','','search','maxlength="150" autocomplete="off"') +
+      '<div class="vaccine-options"></div></div></details>';
+    const field = name => card.querySelector('[name="' + name + '"]');
+    const vaccineList = card.querySelector('.pre-vaccines');
+    const picker = card.querySelector('.vaccine-picker');
+    const search = field('vaccineSearch');
+    const summary = picker.querySelector('summary');
+    const options = card.querySelector('.vaccine-options');
+
+    function addVaccine(name,status) {
+      if ([...vaccineList.children].some(row => vaccineKey(row.dataset.vaccine) === vaccineKey(name))) return;
+      const row = document.createElement('div');
+      row.className = 'row';
+      row.dataset.vaccine = name;
+      row.innerHTML = select('vaccineStatus',name,vaccineStatuses,status) +
+        '<button type="button" class="btn" aria-label="Remove vaccine ' + escape(name) + '">Remove vaccine</button>';
+      row.querySelector('button').addEventListener('click',() => {
+        row.remove();
+        if (picker.open) renderOptions();
+        summary.focus();
+      });
+      vaccineList.append(row);
+    }
+
+    function renderOptions() {
+      const name = search.value.trim().replace(/\s+/g,' ');
+      const key = vaccineKey(name);
+      const available = new Map([...vaccineCatalog].map(v => [vaccineKey(v),v]));
+      for (const row of $('pre-pets').querySelectorAll('[data-vaccine]')) {
+        available.set(vaccineKey(row.dataset.vaccine),row.dataset.vaccine);
+      }
+      const found = [...available].filter(([id]) => id.includes(key));
+      const existing = new Set([...vaccineList.children].map(row => vaccineKey(row.dataset.vaccine)));
+      options.replaceChildren();
+      for (const [id,label] of found.concat(key && !available.has(key) ? [[key,name]] : [])) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.disabled = existing.has(id);
+        button.textContent = available.has(id) ? label : 'Add “' + label + '”';
+        if (button.disabled) button.textContent += ' · Already added';
+        button.addEventListener('click',() => {
+          addVaccine(label,'Unconfirmed');
+          search.value = '';
+          picker.open = false;
+          summary.focus();
+        });
+        options.append(button);
+      }
+    }
+
+    for (const vaccine of pet.vaccines ?? []) addVaccine(vaccine.name,vaccine.status);
+    field('petName').addEventListener('input',updatePreBookingPets);
+    field('petType').addEventListener('change',event => {
+      const breeds = Object.keys(breedVaccines[event.target.value] ?? {});
+      const breed = field('breed');
+      breed.innerHTML = optionList([['','Select breed'],...breeds],'');
+      breed.disabled = !breeds.length;
+    });
+    field('breed').addEventListener('change',event => {
+      for (const name of breedVaccines[field('petType').value]?.[event.target.value] ?? []) addVaccine(name,'Unconfirmed');
+      if (picker.open) renderOptions();
+    });
+    picker.addEventListener('toggle',() => {
+      if (picker.open) {
+        renderOptions();
+        search.focus();
+      }
+    });
+    search.addEventListener('input',renderOptions);
+    search.addEventListener('keydown',event => {
+      if (event.key !== 'Enter' || event.isComposing) return;
+      event.preventDefault();
+      options.querySelector('button:not(:disabled)')?.focus();
+    });
+    card.querySelector('[data-remove-pre-pet]').addEventListener('click',() => {
+      if ($('pre-pets').children.length < 2) return;
+      card.remove();
+      updatePreBookingPets();
+      $('add-pre-pet').focus();
+    });
+    $('pre-pets').append(card);
+    updatePreBookingPets();
+    return card;
+  }
+
+  function savePreBooking(form) {
+    const data = readFields(form,'clientName email phone movement mode preferences');
+    const address = readFields(form,addressFields.map(([key]) => key).join(' '));
+    if (!data.clientName || !data.email || !data.phone || !address.addressLine1 || !address.city || !address.country) {
+      fail('Complete the required client and address fields.');
+    }
+    const pets = [...$('pre-pets').children].map(card => {
+      const fields = readFields(card,'petName petType breed');
+      const vaccines = [...card.querySelectorAll('[data-vaccine]')].map(row =>
+        ({name:row.dataset.vaccine,status:row.querySelector('select').value}));
+      return {name:fields.petName,type:fields.petType,breed:fields.breed,vaccines};
+    });
+    if (!pets.length || pets.some(pet => !pet.type)) fail('Enter a pet type for each travelling pet.');
+    const client = [data.clientName,data.email,data.phone,Object.values(address).filter(Boolean).join(', ')];
+    Object.assign(current,{client,address,pets,movement:data.movement,mode:data.mode,preferences:data.preferences});
+    for (const pet of pets) for (const vaccine of pet.vaccines) vaccineCatalog.add(vaccine.name);
+  }
+
+  function paymentEditor() {
+    if (current.paid) return ['<p class="callout">Down payment confirmed by ' + escape(audit(current.paid)) + '. Operations is active.</p>', ''];
+    if (current.stage === REQUEST) return [
+      '<p class="callout">After Accounts sends a down payment request to the customer, record it here.</p>' +
+      choices('requestChannel','Down payment request sent to the customer by',requestChannels,'','required'),
+      'Mark request as sent'
+    ];
+    return ['<p class="callout">Accounts confirms the down payment here. Confirmation moves the case to Operations Active.</p>' +
+      '<p class="muted">Request recorded · ' + escape(requestAudit(current.requested)) + '</p>' +
+      '<label class="checks"><input type="checkbox" name="received" required> Down payment received</label>', 'Confirm down payment'];
+  }
+
+  function recordPicker(label,items,index,allowNew = false) {
+    return select('record',label,[...(allowNew ? [['','New record']] : []),...items],index,'id="record"');
+  }
+
+  function petChecks(name,selected,indices = current.pets.map((_,i) => String(i))) {
+    return '<div class="wide"><h3>Pets</h3><div class="checks">' + indices.map(i =>
+      '<label><input type="checkbox" name="' + name + '" value="' + i + '"' + (selected.includes(i) ? ' checked' : '') +
+      '> ' + escape(current.pets[i].name) + '</label>'
+    ).join('') + '</div></div>';
+  }
+
+  function journeyEditor(index) {
+    const j = current.journeys[index] ?? {pets:current.pets.map((_,i) => String(i)),legs:[]};
+    const air = current.mode !== 'land';
+    const manifest = current.mode === 'cargo';
+    const airports = current.mode === 'jet' ? ['DXB','AUH','DWC'] : ['DXB','AUH','DWC','SHJ'];
+    const journeyButtons = current.journeys.length ? '<div class="checks" role="group" aria-label="Journeys">' +
+      current.journeys.map((record,i) => '<button class="btn" type="button" data-journey="' + i +
+        '" aria-pressed="' + (index === String(i)) + '">' + escape(journeyTitle(record,i)) + '</button>').join('') +
+      '<button class="btn" type="button" data-journey="" aria-pressed="' + (index === '') +
+      '">+ Add journey</button></div>' : '';
+    let html = journeyButtons + '<div class="subcard fields">' + petChecks('pets',j.pets);
+    if (air) {
+      html += '<fieldset class="flight-choice wide" id="flight-choice"><legend>Is the flight booked?</legend><div class="checks">' +
+        '<label><input type="radio" name="booked" value="yes" required' + (j.booked ? ' checked' : '') + '> Yes</label>' +
+        '<label><input type="radio" name="booked" value="no"' + (!j.booked ? ' checked' : '') + '> No</label></div></fieldset>' +
+        '<p class="muted wide" id="journey-requirements"></p>' +
+        '<fieldset id="booked-fields" class="flight-choice wide"><legend>Booked flight details</legend><div class="fields">' +
+        (manifest ? input('awb','Air waybill number (AWB)',j.awb,'text','maxlength="50" required') :
+          input('flight','Flight number or PNR',j.flight,'text','maxlength="30" required')) +
+        input('departure','Flight date and time (departure, local)',j.departure,'datetime-local','required') +
+        input('carrier','Carrier name',j.carrier,'text','maxlength="100" required') + '</div></fieldset>';
+    } else {
+      html += input('month','Planned travel month and year',j.month,'month');
+    }
+    const routeRequired = air ? ' required' : '';
+    html += input('country','Destination country code',j.country,'text',
+      'maxlength="2" pattern="[A-Za-z]{2}" placeholder="e.g. GB"' + routeRequired) +
+      input('city','Destination city',j.city,'text',routeRequired);
+    if (air) {
+      html += choices('origin','Origin airport (UAE)',airports,j.origin,'required') +
+        input('destination','Destination airport',j.destination,'text','maxlength="3" pattern="[A-Za-z]{3}" required') +
+        '<div id="planned-fields" class="wide">' + input('month','Planned travel month and year',j.month,'month') + '</div>';
+    } else {
+      html += input('zone','Destination time zone',j.zone,'text','placeholder="e.g. Europe/London"') +
+        input('vehicle','Vehicle type',j.vehicle) + input('roadOrigin','Departure location',j.roadOrigin) +
+        input('roadDestination','Handover location',j.roadDestination) + input('roadDepart','Departure time (UAE local)',j.roadDepart,'datetime-local') +
+        input('roadArrive','Arrival time (destination local)',j.roadArrive,'datetime-local');
+    }
+    html += '</div>';
+    if (air) {
+      const example = manifest ? 'Demo AWB: 000-12345675.' : 'Demo flight: SP202. Demo PNR: SP2ABC.';
+      html += '<section id="flight-lookup" class="subcard stack"><div class="row"><h3>Flight legs</h3>' +
+        '<button type="button" class="btn" data-load-demo-flight>Load demo flight</button></div>' +
+        '<p class="muted">' + example + '</p><p id="lookup-note" class="muted" role="status"></p>' +
+        '<div id="legs" class="stack"></div></section>';
+    }
+    return [html,'Save journey'];
+  }
+
+  const flightKey = value => value.trim().toUpperCase().replace(/[\s-]+/g,'');
+
+  function findFlight(data) {
+    const manifest = current.mode === 'cargo';
+    const reference = flightKey(manifest ? data.awb : data.flight);
+    if (!reference) return null;
+    return sampleFlights.find(sample => {
+      const first = sample.legs[0];
+      const last = sample.legs.at(-1);
+      const references = manifest ? [sample.awb] : [sample.flight,sample.pnr];
+      return sample.modes.includes(current.mode) &&
+        references.filter(Boolean).some(value => flightKey(value) === reference) &&
+        (!data.origin || flightKey(data.origin) === first.from) &&
+        (!data.destination || flightKey(data.destination) === last.to) &&
+        (!data.departure || data.departure.slice(0,10) === first.depart.slice(0,10));
+    }) ?? null;
+  }
+
+  function updateJourneyRequirements() {
+    const form = $('editor');
+    const booked = form.elements.booked.value === 'yes';
+    $('planned-fields').hidden = booked;
+    form.elements.month.disabled = booked;
+    form.elements.month.required = !booked;
+    $('booked-fields').hidden = !booked;
+    $('booked-fields').disabled = !booked;
+    $('flight-lookup').hidden = !booked;
+    $('journey-requirements').textContent = booked ?
+      'Destination country, city, both airports, and all booked flight details are required.' :
+      'Destination country, city, both airports, and the planned month and year are required.';
+  }
+
+  function renderFlightLookup(fillDetails = false) {
+    const form = $('editor');
+    if (form.elements.booked.value !== 'yes') return;
+    const data = readFields(form,'flight awb origin destination departure');
+    const match = findFlight(data);
+    if (match && fillDetails) {
+      const first = match.legs[0];
+      const last = match.legs.at(-1);
+      const values = {origin:first.from,destination:last.to,carrier:match.carrier,
+        departure:first.depart,country:match.country,city:match.city};
+      for (const [field,value] of Object.entries(values)) {
+        if (!form.elements[field].value) form.elements[field].value = value;
+      }
+    }
+    const hasReference = flightKey(data.flight) || flightKey(data.awb);
+    $('lookup-note').textContent = match ? 'Demo lookup results · Read-only' :
+      hasReference ? 'No matching legs in the demo data. Check the reference, route, and departure date.' :
+      (current.mode === 'cargo' ? 'Enter the AWB' : 'Enter the flight number or PNR') + ' to look up the legs.';
+    $('legs').innerHTML = (match?.legs ?? []).map((leg,i) => '<article class="detail-item"><h3>' +
+      escape('Flight leg ' + (i+1) + ' · ' + leg.from + ' → ' + leg.to) + '</h3><p class="muted">' +
+      escape(leg.flight + ' · ' + match.carrier) + '</p><p class="muted">' +
+      escape(prettyTime(leg.depart) + ' ' + leg.departureZone + ' to ' + prettyTime(leg.arrive) + ' ' + leg.arrivalZone) +
+      '</p></article>').join('');
+  }
+
+  function operationsTasks(team) {
+    return current.tasks.map((t,i) => [t,i]).filter(([t]) =>
+      t.team === team && t.assignee && !['Completed','Reassigned'].includes(t.status)
+    ).map(([t,i]) => [String(i),t.type + ' · ' + t.assignee]);
+  }
+
+  const emirates = ['Abu Dhabi','Dubai','Sharjah','Ajman','Umm Al Quwain','Ras Al Khaimah','Fujairah'];
+  const visitAddressFields = [
+    ['unit','Apartment or home number'],['building','Building name'],['area','Area'],['emirate','Emirate']
+  ];
+
+  function moccaeAddressFields(prefix,address) {
+    const values = typeof address === 'string' ? {area:address} : address ?? {};
+    return visitAddressFields.map(([key,label]) => key === 'emirate' ?
+      choices(prefix + '-' + key,label,emirates,values[key]) :
+      input(prefix + '-' + key,label,values[key])).join('');
+  }
+
+  function moccaeEditor(index) {
+    const visit = current.visits[index] ?? {pets:{}};
+    const arrangement = ['PRO Pickup','SandyPaws taxi'].includes(visit.arrangement) ? 'PRO Pickup' : 'Client visit';
+    const assignedPro = visit.pro || current.tasks[visit.task]?.assignee;
+    const html = '<div class="subcard fields">' +
+      select('arrangement','Visit arrangement',['Client visit','PRO Pickup'],arrangement,'id="visit-arrangement"') +
+      select('confirmation','Client confirmation',['Pending','Confirmed','Declined'],visit.confirmation || 'Pending','id="visit-confirmation"') +
+      input('appointment','Appointment',visit.appointment,'datetime-local') + '</div>' +
+      '<fieldset id="visit-pro" class="subcard visit-group stack" hidden>' +
+      '<div class="fields">' + choices('pro','Select PRO',staff['Ground Logistics'],assignedPro) +
+      input('pickedUp','PRO Pickup Time',visit.pickedUp,'datetime-local') +
+      input('returned','PRO Return Time',visit.returned,'datetime-local') + '</div>' +
+      '<fieldset class="visit-group"><legend>Pickup address</legend><div class="fields">' +
+      moccaeAddressFields('pickup',visit.pickup) + '</div></fieldset>' +
+      '<label class="checks"><input type="checkbox" name="sameAddress"' +
+      (visit.sameAddress ? ' checked' : '') + '> Same as pickup address</label>' +
+      '<fieldset id="visit-return-address" class="visit-group"><legend>Return address</legend><div class="fields">' +
+      moccaeAddressFields('return',visit.returnAddress) + '</div></fieldset></fieldset>' +
+      '<fieldset id="visit-client" class="subcard fields visit-group" hidden>' +
+      input('arrived','Client Arrival',visit.arrived,'datetime-local') +
+      input('exited','Client Exit',visit.exited,'datetime-local') + '</fieldset>' +
+      '<section id="visit-pets" class="stack" hidden><p class="callout" id="visit-pet-guidance" role="status"></p>' +
+      '<fieldset id="visit-outcomes" class="visit-group stack" disabled>' +
+      current.pets.map((pet,i) => {
+        const outcome = visit.pets[i] ?? {};
+        return '<section class="subcard" data-inspection="' + i + '"><div class="row"><h3>' + escape(pet.name || 'Pet ' + (i+1)) +
+          '</h3><label><input type="checkbox" name="include" value="' + i + '"' + (visit.pets[i] || !Object.keys(visit.pets).length ? ' checked' : '') +
+          '> Include in visit</label></div><div class="fields">' +
+          select('approval','Approval status',['Pending','Approved','Not approved'],outcome.approval) +
+          input('inspected','Inspection completed (UAE local)',outcome.inspected,'datetime-local') +
+          input('decision','Decision time (UAE local)',outcome.decision,'datetime-local') +
+          notes('inspectionNotes','Inspection notes',outcome.inspectionNotes) + '</div></section>';
+      }).join('') + '</fieldset></section>';
+    return [html,'Save inspection'];
+  }
+
+  function moccaeUnlockField(arrangement) {
+    return arrangement === 'PRO Pickup' ? 'pickedUp' : 'arrived';
+  }
+
+  function syncMoccaeAddresses() {
+    const fields = $('editor').elements;
+    $('visit-return-address').disabled = fields.sameAddress.checked;
+    if (fields.sameAddress.checked) {
+      for (const [key] of visitAddressFields) fields['return-' + key].value = fields['pickup-' + key].value;
+    }
+  }
+
+  function updateMoccaeForm() {
+    const fields = $('editor').elements;
+    const pickup = fields.arrangement.value === 'PRO Pickup';
+    const confirmed = fields.confirmation.value === 'Confirmed';
+    const ready = confirmed && Boolean(fields[moccaeUnlockField(fields.arrangement.value)].value);
+    $('visit-pro').hidden = $('visit-pro').disabled = !pickup;
+    $('visit-client').hidden = $('visit-client').disabled = pickup;
+    $('visit-pets').hidden = !confirmed;
+    $('visit-outcomes').disabled = !ready;
+    $('visit-pet-guidance').textContent = ready ?
+      'Record each travelling pet’s inspection outcome.' :
+      'Enter ' + (pickup ? 'PRO Pickup Time' : 'Client Arrival') + ' to edit the pet inspection outcomes.';
+    syncMoccaeAddresses();
+  }
+
+  function journeyPicker(index) {
+    return recordPicker('Journey',current.journeys.map((j,i) => [String(i),journeyTitle(j,i)]),index);
+  }
+
+  const answers = [['','Unanswered'],['Yes','Yes'],['No','No']];
+  const prettyTime = value => value ? value.replace('T',' ') : '';
+  const selectAssistance = (name,label,value,id='') => select(name,label,answers,value,id ? 'id="' + id + '"' : '');
+  function checkinEditor(index) {
+    const j = current.journeys[index];
+    const c = j.checkin ?? {crate:{}};
+    const manifest = current.mode === 'cargo';
+    const hasTransfer = manifest ? c.cargoChoice === 'SandyPaws pickup' : c.taxi === 'Yes';
+    return [journeyPicker(index) + '<div class="subcard fields">' +
+      select('confirmation','Client confirmation',['Pending','Confirmed','Declined'],c.confirmation) +
+      input('confirmedAt','Client confirmed at (UAE local)',c.confirmedAt,'datetime-local') +
+      (manifest ? choices('cargoChoice','Cargo check-in',['SandyPaws pickup','Client self-check-in'],c.cargoChoice,'id="transfer-choice"') :
+        selectAssistance('assistance','Airport assistance required',c.assistance) +
+        selectAssistance('taxi','Taxi required',c.taxi,'transfer-choice')) +
+      '</div><section class="subcard stack" id="transfer-section"' + (hasTransfer ? '' : ' hidden') + '>' +
+      '<h3>' + (manifest ? 'Cargo pet pickup' : 'Passenger taxi') + '</h3><div class="fields">' +
+      (manifest ? choices('task','Assigned PRO task',operationsTasks('Ground Logistics'),c.task) : '') +
+      input('pickupAt','Scheduled pickup (UAE local)',c.pickupAt,'datetime-local') + input('pickup','Pickup address',c.pickup) +
+      '<div><small>Drop-off airport</small><p>' + textOrDash(j.origin) + '</p></div>' +
+      input('terminal','Drop-off terminal or cargo location',c.terminal) +
+      (manifest ? '' : input('travellers','Travellers',c.travellers,'number','min="0"') +
+        input('luggage','Luggage items',c.luggage,'number','min="0"')) +
+      petChecks('transferPets',c.transferPets ?? j.pets,j.pets) +
+      j.pets.map(i => '<div data-crate="' + i + '"' + ((c.transferPets ?? j.pets).includes(i) ? '' : ' hidden') + '>' +
+        input('crate-' + i,current.pets[i].name + ' · crate size',c.crate[i]) + '</div>').join('') + '</div>' +
+      (manifest ? '<p class="muted">Assign a PRO and confirm pickup time before cargo dispatch.</p>' : '') +
+      '</section>','Save check-in'];
+  }
+
+  function arrivalFor(j) {
+    return current.mode === 'land' ? j.roadArrive || '' : j.arrival || j.legs.at(-1)?.arrive || '';
+  }
+
+  function receiverEditor(index) {
+    const j = current.journeys[index];
+    const receiver = j.receiver ?? {};
+    const arrival = arrivalFor(j);
+    const date = arrival.slice(0,10);
+    const matches = holidays.filter(holiday => holiday.country === j.country && holiday.date === date);
+    const alert = matches.length ? '<p class="callout warn">Destination holiday · ' +
+      escape(matches.map(item => item.name).join(', ')) + '. Confirm receiver availability.</p>' :
+      date && j.country ? '<p class="callout">No holiday matches the destination date in the demo calendar.</p>' :
+      '<p class="callout">Add the destination country and scheduled arrival to check for holidays.</p>';
+    const choice = receiver.choice || 'Client pickup';
+    return [journeyPicker(index) + '<div class="subcard"><h3>Expected arrival</h3><p>' +
+      (arrival ? escape(prettyTime(arrival) + ' · ' + (j.zone || 'destination local time')) : 'Arrival time to be scheduled') +
+      '</p></div>' + alert + '<div class="subcard fields">' +
+      select('choice','Pickup arrangement',['Client pickup','Agent pickup'],choice,'id="pickup-choice"') +
+      '<div id="client-pickup"' + (choice === 'Client pickup' ? '' : ' hidden') + '><small>Receiving client</small><p class="contact">' +
+      escape(current.client[0] + ' · ' + current.client[2]) + '</p></div>' +
+      '<div class="fields wide" id="agent-pickup"' + (choice === 'Agent pickup' ? '' : ' hidden') + '>' +
+      choices('agent','Destination agent',agents.map(agent => [agent.name,agent.name + ' · ' + agent.contact]),receiver.agent,'id="agent-choice"') +
+      select('status','Agent pickup response',['Pending','Confirmed','Unavailable'],receiver.status,'id="agent-response"') +
+      input('respondedAt','Agent responded at (UAE local)',receiver.respondedAt,'datetime-local') +
+      input('responseFor','Arrival covered by response (destination local)',receiver.responseFor || arrival,'datetime-local') +
+      select('departureStatus','Departure contact status',['Pending','Confirmed','Unavailable'],receiver.departureStatus) +
+      input('notifiedAt','Agent notified of departure (UAE local)',receiver.notifiedAt,'datetime-local') + '</div>' +
+      notes('availability','Availability or handover notes',receiver.availability) +
+      '</div>','Save receiver'];
+  }
+
+  function tasksEditor(index) {
+    const task = current.tasks[index] ?? {};
+    const team = task.team || teams[2];
+    const history = current.tasks.map((t,i) => [t,i]);
+    return [recordPicker('Task',history.filter(([t]) => t.status !== 'Reassigned')
+      .map(([t,i]) => [String(i),t.type + ' · ' + t.status]),index,true) +
+      '<div class="subcard fields">' + input('type','Task type',task.type,'text','required maxlength="60" placeholder="e.g. MOCCAE pickup"') +
+      select('team','Assigned team',teams,team,'id="task-team"') +
+      select('assignee','Assigned staff member',[['','Team queue'],...staff[team]],task.assignee,'id="task-assignee"') +
+      select('status','Task status',['Queued','Assigned','In progress','Completed'],task.status) +
+      input('started','Actual start (UAE local)',task.started,'datetime-local') +
+      input('completed','Actual completion (UAE local)',task.completed,'datetime-local') +
+      (task.assignedAt ? '<p class="muted wide">Assigned at ' + escape(task.assignedAt) + '</p>' : '') + '</div>' +
+      (history.length ? '<div class="subcard"><h3>Assignment history</h3>' + history.map(([t]) =>
+        '<p class="muted">' + escape(t.type + ' · ' + (t.assignee || t.team) + ' · ' + t.status + (t.assignedAt ? ' · ' + t.assignedAt : '')) + '</p>'
+      ).join('') + '</div>' : ''),'Save task'];
+  }
+
+  const readFields = (container,names) => Object.fromEntries(names.split(' ').map(name =>
+    [name, container.querySelector('[name="' + name + '"]')?.value.trim() ?? '']
+  ));
+  const checked = (container,name) => [...container.querySelectorAll('[name="' + name + '"]:checked')].map(el => el.value);
+  const fail = message => { throw new Error(message); };
+
+  function saveJourney(form,index) {
+    const j = readFields(form,'month country city zone origin destination awb vehicle roadOrigin roadDestination roadDepart roadArrive flight carrier departure');
+    j.country = j.country.toUpperCase();
+    j.destination = j.destination.toUpperCase();
+    j.pets = checked(form,'pets');
+    if (!j.pets.length) fail('Select at least one pet for this journey.');
+    const previous = current.journeys[index];
+    j.booked = form.elements.booked?.value === 'yes';
+    j.legs = [];
+    if (current.mode !== 'land') {
+      if (!j.country || !j.city || !j.origin || !j.destination) {
+        fail('Enter the destination country and city and both airports.');
+      }
+      const sameDestination = previous?.country === j.country && previous?.destination === j.destination;
+      j.zone = sameDestination ? previous.zone : '';
+      if (j.booked) {
+        const manifest = current.mode === 'cargo';
+        if (!flightKey(manifest ? j.awb : j.flight)) {
+          fail(manifest ? 'Enter the AWB number.' : 'Enter the flight number or PNR.');
+        }
+        if (!j.carrier || !j.departure) fail('Enter the flight date, time, and carrier.');
+        j.month = '';
+        const match = findFlight(j);
+        j.legs = (match?.legs ?? []).map(leg => ({
+          ...leg,carrier:match.carrier,
+          events:previous?.legs.find(old => old.flight === leg.flight && old.from === leg.from &&
+            old.to === leg.to && old.depart === leg.depart)?.events ?? []
+        }));
+        const lastLeg = j.legs.at(-1);
+        j.arrival = lastLeg?.arrive ?? '';
+        j.zone = lastLeg?.arrivalZone || j.zone;
+      } else {
+        if (!j.month) fail('Enter the planned travel month and year.');
+        Object.assign(j,{awb:'',flight:'',carrier:'',departure:'',arrival:''});
+      }
+    }
+    j.receiver = previous?.receiver ?? null;
+    j.checkin = previous?.checkin ?? null;
+    if (j.receiver?.choice === 'Agent pickup' && (arrivalFor(previous) !== arrivalFor(j) || previous.zone !== j.zone)) {
+      j.receiver = {...j.receiver,status:'Pending',responseFor:'',respondedAt:''};
+    }
+    if (j.checkin?.transferPets) {
+      j.checkin = {...j.checkin,transferPets:j.checkin.transferPets.filter(i => j.pets.includes(i))};
+    }
+    if (index === '') current.journeys.push(j);
+    else current.journeys[index] = {...previous,...j};
+    return 'Journey saved.';
+  }
+
+  function saveMoccae(form,index) {
+    const previous = current.visits[index];
+    const visit = readFields(form,'arrangement confirmation appointment pro pickedUp returned arrived exited');
+    if (visit.arrangement === 'PRO Pickup') {
+      visit.arrived = visit.exited = '';
+      if (visit.pickedUp && !visit.pro) fail('Select a PRO before recording the pickup time.');
+      const readAddress = prefix => Object.fromEntries(visitAddressFields.map(([key]) => {
+        const name = prefix + '-' + key;
+        return [key,readFields(form,name)[name]];
+      }));
+      visit.sameAddress = form.elements.sameAddress.checked;
+      visit.pickup = readAddress('pickup');
+      visit.returnAddress = visit.sameAddress ? {...visit.pickup} : readAddress('return');
+      if (previous?.task && current.tasks[previous.task]?.assignee === visit.pro) visit.task = previous.task;
+    } else {
+      visit.pro = visit.pickedUp = visit.returned = '';
+    }
+    visit.pets = previous?.pets ?? {};
+    const canRecordOutcomes = visit.confirmation === 'Confirmed' && visit[moccaeUnlockField(visit.arrangement)];
+    if (canRecordOutcomes) {
+      visit.pets = Object.fromEntries([...form.querySelectorAll('[data-inspection]')]
+        .filter(card => card.querySelector('[name="include"]').checked)
+        .map(card => [card.dataset.inspection,readFields(card,'approval inspected decision inspectionNotes')]));
+      if (!Object.keys(visit.pets).length) fail('Include at least one pet in the inspection visit.');
+      if (Object.values(visit.pets).some(p => p.approval !== 'Pending' && !p.decision)) fail('Enter a decision time for every pet with an approval decision.');
+    }
+    if (index === '') current.visits.push(visit);
+    else current.visits[index] = visit;
+    return 'MOCCAE inspection saved.';
+  }
+
+  function saveCheckin(form,index) {
+    const j = current.journeys[index];
+    const c = readFields(form,'confirmation confirmedAt assistance taxi cargoChoice task pickupAt pickup terminal travellers luggage');
+    const transfer = c.taxi === 'Yes' || c.cargoChoice === 'SandyPaws pickup';
+    if (c.confirmation === 'Confirmed' && !c.confirmedAt) fail('Enter the time the client confirmed.');
+    if (!transfer) {
+      for (const field of ['task','pickupAt','pickup','terminal','travellers','luggage']) c[field] = '';
+    }
+    c.transferPets = transfer ? checked(form,'transferPets') : [];
+    c.crate = Object.fromEntries(c.transferPets.map(i => [i,readFields(form,'crate-' + i)['crate-' + i]]));
+    j.checkin = c;
+    return 'Flight-day check-in saved.';
+  }
+
+  function saveReceiver(form,index) {
+    const j = current.journeys[index];
+    const receiver = readFields(form,'choice agent status respondedAt responseFor departureStatus notifiedAt availability');
+    if (receiver.choice === 'Client pickup') {
+      j.receiver = {choice:receiver.choice,availability:receiver.availability};
+    } else {
+      if (!receiver.agent) fail('Choose a destination agent.');
+      if (receiver.status !== 'Pending' && (!receiver.respondedAt || !receiver.responseFor)) {
+        fail('Enter when the agent responded and which arrival time the response covers.');
+      }
+      j.receiver = receiver;
+    }
+    return 'Destination pickup saved.';
+  }
+
+  function saveTask(form,index) {
+    const task = readFields(form,'type team assignee status started completed');
+    if (!task.type) fail('Enter the task type.');
+    if (task.status === 'Assigned' && !task.assignee) fail('Choose a staff member or leave the task queued.');
+    if (task.status === 'Queued' && task.assignee) task.status = 'Assigned';
+    const old = current.tasks[index];
+    const moved = old && (old.assignee !== task.assignee || old.team !== task.team);
+    task.assignedAt = task.assignee ? (moved ? stamp() : old?.assignedAt || stamp()) : '';
+    if (index === '' || moved) {
+      current.tasks.push(task);
+      if (moved) {
+        old.status = 'Reassigned';
+        const newIndex = String(current.tasks.length - 1);
+        const keepsPro = task.team === 'Ground Logistics' && Boolean(task.assignee);
+        for (const record of [...current.visits,...current.journeys.map(j => j.checkin).filter(Boolean)]) {
+          if (record.task === index) record.task = keepsPro ? newIndex : '';
+        }
+      }
+    } else current.tasks[index] = task;
+    return moved ? 'Task reassigned. Prior assignment retained in history.' : 'Task saved.';
+  }
+
+  function reportError(message) {
+    $('error').textContent = message;
+    $('error').hidden = !message;
+    if (message) $('error').scrollIntoView({block:'nearest'});
+  }
+
+  $('editor').addEventListener('submit',event => {
+    event.preventDefault();
+    const {type,index} = activeEditor;
+    const saves = {journey:saveJourney,moccae:saveMoccae,checkin:saveCheckin,receiver:saveReceiver,tasks:saveTask};
+    let message;
+    try {
+      if (type === 'editPreBooking' && current.returned) {
+        savePreBooking(event.currentTarget);
+        current.lastReturn = current.returned;
+        current.returned = null;
+        current.stage = REVIEW;
+        $('modal').close();
+        $('returns').hidden = true;
+        $('case').hidden = true;
+        $('queue').hidden = false;
+        $('search').value = '';
+        $('stage').value = String(REVIEW);
+        $('assignment').value = 'Operations';
+        renderQueue();
+        showNotice(current.pre + ' updated and assigned to Operations for review.');
+        $('queue').querySelector('[data-case="' + current.id + '"]')?.focus();
+        window.scrollTo(0,0);
+        return;
+      } else if (type === 'returnIntake' && current.stage === REVIEW && !current.returned) {
+        const {cancellationFeedback} = readFields(event.currentTarget,'cancellationFeedback');
+        if (!cancellationFeedback) fail('Enter a reason for cancelling intake.');
+        current.returned = {feedback:cancellationFeedback,team:'Pre-Booking',by:'Rana Ali',at:stamp(),timestamp:Date.now()};
+        $('modal').close();
+        renderQueue();
+        showNotice(current.pre + ' returned to Pre-Booking with feedback.');
+        showReturns();
+        return;
+      } else if (type === 'approval' && current.stage === REVIEW && !current.returned) {
+        current.approved = {by:'Rana Ali',at:stamp()};
+        current.stage = REQUEST;
+        message = 'Intake approved. Accounts can now request the down payment.';
+      } else if (type === 'payment' && current.stage === REQUEST) {
+        const {requestChannel} = readFields(event.currentTarget,'requestChannel');
+        if (!requestChannels.includes(requestChannel)) fail('Select how the request was sent to the customer.');
+        current.requested = {channel:requestChannel,by:'Samir Das',at:stamp()};
+        current.stage = AWAIT_PAYMENT;
+        message = 'Request recorded. Accounts is now waiting for the customer’s down payment.';
+      } else if (type === 'payment' && current.stage === AWAIT_PAYMENT) {
+        current.paid = {by:'Samir Das',at:stamp()};
+        current.stage = ACTIVE;
+        message = 'Down payment confirmed. Operations is active.';
+      } else if (saves[type]) {
+        message = saves[type](event.currentTarget,index);
+      }
+    } catch (error) {
+      reportError(error.message);
+      return;
+    }
+    if (!message) return;
+    $('modal').close();
+    renderCase();
+    $('case').querySelector('[data-module="' + type + '"]:enabled')?.focus();
+    showNotice(message);
+    window.scrollTo(0,0);
+    renderQueue();
+  });
+
+  $('content').addEventListener('change',event => {
+    const target = event.target;
+    if (target.id === 'record') {
+      activeEditor.index = target.value;
+      renderEditor();
+      $('record').focus();
+    } else if ($('visit-arrangement') && ['arrangement','confirmation','arrived','pickedUp','sameAddress','pickup-emirate'].includes(target.name)) {
+      updateMoccaeForm();
+    } else if (target.id === 'transfer-choice') {
+      $('transfer-section').hidden = !['Yes','SandyPaws pickup'].includes(target.value);
+    } else if (target.name === 'transferPets') {
+      $('content').querySelector('[data-crate="' + target.value + '"]').hidden = !target.checked;
+    } else if (target.id === 'pickup-choice') {
+      $('client-pickup').hidden = target.value !== 'Client pickup';
+      $('agent-pickup').hidden = target.value !== 'Agent pickup';
+    } else if (target.id === 'agent-choice') {
+      $('agent-response').value = 'Pending';
+      $('content').querySelector('[name="respondedAt"]').value = '';
+      $('content').querySelector('[name="responseFor"]').value = arrivalFor(current.journeys[activeEditor.index]);
+    } else if (target.id === 'task-team') {
+      $('task-assignee').innerHTML = optionList([['','Team queue'],...staff[target.value]],'');
+    }
+  });
+
+  $('content').addEventListener('click',event => {
+    const journey = event.target.closest('[data-journey]');
+    if (journey) {
+      activeEditor.index = journey.dataset.journey;
+      renderEditor();
+      $('content').querySelector('[data-journey="' + activeEditor.index + '"]')?.focus();
+    }
+    if (event.target.closest('[data-load-demo-flight]')) {
+      const form = $('editor');
+      const sample = sampleFlights.find(record => record.modes.includes(current.mode));
+      for (const name of ['origin','destination','carrier','departure','country','city']) form.elements[name].value = '';
+      form.elements.booked.value = 'yes';
+      const reference = current.mode === 'cargo' ? 'awb' : 'flight';
+      form.elements[reference].value = sample[reference];
+      updateJourneyRequirements();
+      renderFlightLookup(true);
+    }
+  });
+
+  $('content').addEventListener('input',event => {
+    if ($('visit-arrangement') && /^(arrived|pickedUp|pickup-)/.test(event.target.name)) updateMoccaeForm();
+    if ($('flight-choice') && ['flight','awb'].includes(event.target.name)) {
+      renderFlightLookup();
+    }
+  });
+
+  $('content').addEventListener('change',event => {
+    if (!$('flight-choice')) return;
+    if (event.target.name === 'booked') {
+      updateJourneyRequirements();
+      renderFlightLookup();
+    }
+    if (['flight','awb'].includes(event.target.name)) renderFlightLookup(true);
+    if (['origin','destination','departure'].includes(event.target.name)) renderFlightLookup();
+  });
+
+  $('queue').addEventListener('click',event => {
+    const target = event.target.closest('button');
+    if (!target) return;
+    if ('filter' in target.dataset) {
+      $('stage').value = $('stage').value === target.dataset.filter ? '' : target.dataset.filter;
+      renderQueue();
+      $('metrics').querySelector('[data-filter="' + target.dataset.filter + '"]').focus();
+    }
+    if (target.dataset.case) {
+      current = cases.find(item => item.id === target.dataset.case && !item.returned);
+      if (!current) return;
+      showNotice('');
+      renderCase(true);
+    }
+  });
+
+  $('case').addEventListener('click',event => {
+    const target = event.target.closest('button');
+    if (!target) return;
+    if ('queue' in target.dataset) {
+      $('case').hidden = true;
+      $('queue').hidden = false;
+      showNotice('');
+      $('queue').querySelector('[data-case="' + current.id + '"]')?.focus();
+      window.scrollTo(0,0);
+    } else if (target.dataset.module) openModule(target.dataset.module,target);
+  });
+  $('open-returns').addEventListener('click',() => {
+    showNotice('');
+    showReturns();
+  });
+  $('returned-list').addEventListener('click',event => {
+    const button = event.target.closest('[data-edit-return]');
+    if (!button) return;
+    current = cases.find(item => item.pre === button.dataset.editReturn && item.returned);
+    if (current) openModule('editPreBooking',button);
+  });
+  $('close-returns').addEventListener('click',() => {
+    $('returns').hidden = true;
+    $('queue').hidden = false;
+    showNotice('');
+    $('open-returns').focus();
+    window.scrollTo(0,0);
+  });
+  $('close').addEventListener('click',() => $('modal').close());
+  $('cancel').addEventListener('click',() => $('modal').close());
+  $('modal').addEventListener('close',() => {
+    const {type,trigger} = activeEditor ?? {};
+    if (trigger?.isConnected && (type === 'editPreBooking' ? !$('returns').hidden : !$('case').hidden)) trigger.focus();
+  });
+  $('stage').insertAdjacentHTML('beforeend',optionList(stages.map((label,i) => [i,label]),''));
+  $('assignment').insertAdjacentHTML('beforeend',optionList(['Operations',...teams,...Object.values(staff).flat(),'Unassigned'],''));
+  $('search').addEventListener('input',renderQueue);
+  $('stage').addEventListener('change',renderQueue);
+  $('assignment').addEventListener('change',renderQueue);
+  renderQueue();
+</script>
+</body>
+</html>

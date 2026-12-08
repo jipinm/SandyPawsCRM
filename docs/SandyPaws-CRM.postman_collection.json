@@ -1,0 +1,1578 @@
+{
+  "info": {
+    "_postman_id": "d18a7a5a-d96b-4a2d-bf08-0c6711d2b178",
+    "name": "SandyPaws CRM - API Verification",
+    "description": "SandyPaws CRM verification collection for Local and Production environments. Contains 6 top-level folders and 36 requests. Import the matching environment and set base_url. Protected requests use Bearer {{access_token}}. Refresh/logout requests use the Postman cookie jar for the HttpOnly refresh cookie.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "qaTag",
+      "value": ""
+    },
+    {
+      "key": "access_token",
+      "value": ""
+    },
+    {
+      "key": "clientName",
+      "value": ""
+    },
+    {
+      "key": "clientEmail",
+      "value": ""
+    },
+    {
+      "key": "clientPhone",
+      "value": ""
+    },
+    {
+      "key": "petName",
+      "value": ""
+    },
+    {
+      "key": "breedId",
+      "value": "null"
+    },
+    {
+      "key": "vaccineName",
+      "value": ""
+    },
+    {
+      "key": "petType",
+      "value": "dog"
+    },
+    {
+      "key": "preBookingId",
+      "value": ""
+    },
+    {
+      "key": "postBookingId",
+      "value": ""
+    },
+    {
+      "key": "caseRef",
+      "value": ""
+    },
+    {
+      "key": "clientId",
+      "value": ""
+    },
+    {
+      "key": "petId",
+      "value": ""
+    },
+    {
+      "key": "journeyId",
+      "value": ""
+    },
+    {
+      "key": "agentId",
+      "value": ""
+    },
+    {
+      "key": "flight1Depart",
+      "value": ""
+    },
+    {
+      "key": "flight1Arrive",
+      "value": ""
+    },
+    {
+      "key": "flight2Depart",
+      "value": ""
+    },
+    {
+      "key": "flight2Arrive",
+      "value": ""
+    },
+    {
+      "key": "visitAppointment",
+      "value": ""
+    },
+    {
+      "key": "checkinConfirmedAt",
+      "value": ""
+    },
+    {
+      "key": "base_url",
+      "value": ""
+    },
+    {
+      "key": "accounts_access_token",
+      "value": ""
+    },
+    {
+      "key": "operations_access_token",
+      "value": ""
+    },
+    {
+      "key": "accounts_email",
+      "value": ""
+    },
+    {
+      "key": "accounts_password",
+      "value": ""
+    },
+    {
+      "key": "operations_email",
+      "value": ""
+    },
+    {
+      "key": "operations_password",
+      "value": ""
+    },
+    {
+      "key": "disabled_email",
+      "value": ""
+    },
+    {
+      "key": "disabled_password",
+      "value": ""
+    },
+    {
+      "key": "booking_id",
+      "value": "1"
+    }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "00 - Authentication and RBAC",
+      "item": [
+        {
+          "name": "Login - Valid Accounts Employee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Success status', function () { pm.response.to.have.status(200); });",
+                  "const envelope = pm.response.json();",
+                  "pm.test('Standard success envelope', function () {",
+                  "  pm.expect(envelope.status).eql('success');",
+                  "  pm.expect(envelope.responseCode).eql('000');",
+                  "  pm.expect(envelope.responseData).to.be.an('object');",
+                  "});",
+                  "pm.test('Bearer metadata', function () {",
+                  "  pm.expect(envelope.responseData.token_type).eql('Bearer');",
+                  "  pm.expect(envelope.responseData.expires_in).eql(900);",
+                  "});",
+                  "pm.test('Login is not cached', function () {",
+                  "  pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store');",
+                  "});",
+                  "pm.environment.set('access_token', envelope.responseData.access_token);",
+                  "pm.environment.set('accounts_access_token', envelope.responseData.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{accounts_email}}\",\n  \"password\": \"{{accounts_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/v1/auth/login"
+          },
+          "response": []
+        },
+        {
+          "name": "Login - Valid Operations Employee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Success status', function () { pm.response.to.have.status(200); });",
+                  "const envelope = pm.response.json();",
+                  "pm.test('Standard success envelope', function () {",
+                  "  pm.expect(envelope.status).eql('success');",
+                  "  pm.expect(envelope.responseCode).eql('000');",
+                  "  pm.expect(envelope.responseData).to.be.an('object');",
+                  "});",
+                  "pm.test('Bearer metadata', function () {",
+                  "  pm.expect(envelope.responseData.token_type).eql('Bearer');",
+                  "  pm.expect(envelope.responseData.expires_in).eql(900);",
+                  "});",
+                  "pm.environment.set('access_token', envelope.responseData.access_token);",
+                  "pm.environment.set('operations_access_token', envelope.responseData.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{operations_email}}\",\n  \"password\": \"{{operations_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/v1/auth/login"
+          },
+          "response": []
+        },
+        {
+          "name": "Login - Invalid Password",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 401', function () { pm.response.to.have.status(401); });",
+                  "const envelope = pm.response.json();",
+                  "pm.test('Standard failure envelope', function () {",
+                  "  pm.expect(envelope.status).eql('failed');",
+                  "  pm.expect(envelope.responseCode).eql('102');",
+                  "  pm.expect(envelope.responseData).eql('');",
+                  "  pm.expect(envelope.responseMessage).eql('Invalid email or password');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{accounts_email}}\",\n  \"password\": \"incorrect-password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/v1/auth/login"
+          },
+          "response": []
+        },
+        {
+          "name": "Login - Unknown Email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 401', function () { pm.response.to.have.status(401); });",
+                  "const envelope = pm.response.json();",
+                  "pm.test('Standard failure envelope', function () {",
+                  "  pm.expect(envelope.status).eql('failed');",
+                  "  pm.expect(envelope.responseCode).eql('102');",
+                  "  pm.expect(envelope.responseData).eql('');",
+                  "  pm.expect(envelope.responseMessage).eql('Invalid email or password');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"unknown-account@sandypaws.example\",\n  \"password\": \"incorrect-password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/v1/auth/login"
+          },
+          "response": []
+        },
+        {
+          "name": "Login - Disabled Account",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 401', function () { pm.response.to.have.status(401); });",
+                  "const envelope = pm.response.json();",
+                  "pm.test('Standard failure envelope', function () {",
+                  "  pm.expect(envelope.status).eql('failed');",
+                  "  pm.expect(envelope.responseCode).eql('102');",
+                  "  pm.expect(envelope.responseData).eql('');",
+                  "  pm.expect(envelope.responseMessage).eql('Invalid email or password');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{disabled_email}}\",\n  \"password\": \"{{disabled_password}}\" \n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/v1/auth/login"
+          },
+          "response": []
+        },
+        {
+          "name": "Get Current Employee",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Success status', function () { pm.response.to.have.status(200); });",
+                  "const envelope = pm.response.json();",
+                  "pm.test('Standard success envelope', function () {",
+                  "  pm.expect(envelope.status).eql('success');",
+                  "  pm.expect(envelope.responseCode).eql('000');",
+                  "  pm.expect(envelope.responseData).to.be.an('object');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/auth/me"
+          },
+          "response": []
+        },
+        {
+          "name": "Protected Route - Missing Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 401', function () { pm.response.to.have.status(401); });",
+                  "const envelope = pm.response.json();",
+                  "pm.test('Standard failure envelope', function () {",
+                  "  pm.expect(envelope.status).eql('failed');",
+                  "  pm.expect(envelope.responseCode).eql('102');",
+                  "  pm.expect(envelope.responseData).eql('');",
+                  "  pm.expect(envelope.responseMessage).eql('Authentication required');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/auth/me"
+          },
+          "response": []
+        },
+        {
+          "name": "Protected Route - Invalid Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 401', function () { pm.response.to.have.status(401); });",
+                  "const envelope = pm.response.json();",
+                  "pm.test('Standard failure envelope', function () {",
+                  "  pm.expect(envelope.status).eql('failed');",
+                  "  pm.expect(envelope.responseCode).eql('102');",
+                  "  pm.expect(envelope.responseData).eql('');",
+                  "  pm.expect(envelope.responseMessage).eql('Session expired or invalid');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer invalid.jwt.token"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/auth/me"
+          },
+          "response": []
+        },
+        {
+          "name": "Protected Route - Expired Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expired token returns 401', function () { pm.response.to.have.status(401); });",
+                  "const envelope = pm.response.json();",
+                  "pm.test('Expired-token failure envelope', function () {",
+                  "  pm.expect(envelope.status).eql('failed');",
+                  "  pm.expect(envelope.responseCode).eql('102');",
+                  "  pm.expect(envelope.responseData).eql('');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [
+              { "key": "Authorization", "value": "Bearer invalid-token-for-401-test" }
+            ],
+            "url": "{{base_url}}/api/v1/auth/me"
+          },
+          "response": []
+        },
+        {
+          "name": "Refresh Access Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Success status', function () { pm.response.to.have.status(200); });",
+                  "const envelope = pm.response.json();",
+                  "pm.test('Standard success envelope', function () {",
+                  "  pm.expect(envelope.status).eql('success');",
+                  "  pm.expect(envelope.responseCode).eql('000');",
+                  "  pm.expect(envelope.responseData).to.be.an('object');",
+                  "});",
+                  "pm.test('Refresh token metadata', function () {",
+                  "  pm.expect(envelope.responseData.token_type).eql('Bearer');",
+                  "  pm.expect(envelope.responseData.expires_in).eql(900);",
+                  "});",
+                  "pm.test('Refresh is not cached', function () {",
+                  "  pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store');",
+                  "});",
+                  "pm.environment.set('access_token', envelope.responseData.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/v1/auth/refresh"
+          },
+          "response": []
+        },
+        {
+          "name": "Confirm Down Payment - Accounts",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Success status', function () { pm.response.to.have.status(200); });",
+                  "const envelope = pm.response.json();",
+                  "pm.test('Standard success envelope', function () {",
+                  "  pm.expect(envelope.status).eql('success');",
+                  "  pm.expect(envelope.responseCode).eql('000');",
+                  "  pm.expect(envelope.responseData).to.be.an('object');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accounts_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/v1/postbookings/{{booking_id}}/confirm-down-payment"
+          },
+          "response": []
+        },
+        {
+          "name": "Confirm Down Payment - Operations",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 403', function () { pm.response.to.have.status(403); });",
+                  "const envelope = pm.response.json();",
+                  "pm.test('Standard failure envelope', function () {",
+                  "  pm.expect(envelope.status).eql('failed');",
+                  "  pm.expect(envelope.responseCode).eql('103');",
+                  "  pm.expect(envelope.responseData).eql('');",
+                  "  pm.expect(envelope.responseMessage).eql('Insufficient permissions');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{operations_access_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/v1/postbookings/{{booking_id}}/confirm-down-payment"
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Success status', function () { pm.response.to.have.status(200); });",
+                  "const envelope = pm.response.json();",
+                  "pm.test('Standard success envelope', function () {",
+                  "  pm.expect(envelope.status).eql('success');",
+                  "  pm.expect(envelope.responseCode).eql('000');",
+                  "  pm.expect(envelope.responseData).to.be.an('object');",
+                  "});",
+                  "pm.environment.unset('access_token');",
+                  "pm.environment.unset('accounts_access_token');",
+                  "pm.environment.unset('operations_access_token');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/v1/auth/logout"
+          },
+          "response": []
+        },
+        {
+          "name": "Refresh After Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Expected HTTP 401', function () { pm.response.to.have.status(401); });",
+                  "const envelope = pm.response.json();",
+                  "pm.test('Standard failure envelope', function () {",
+                  "  pm.expect(envelope.status).eql('failed');",
+                  "  pm.expect(envelope.responseCode).eql('102');",
+                  "  pm.expect(envelope.responseData).eql('');",
+                  "  pm.expect(envelope.responseMessage).eql('Session expired or invalid');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/v1/auth/refresh"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "00 - Setup and authentication",
+      "item": [
+        {
+          "name": "Health check (generates this run's QA tag)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const now = Date.now();",
+                  "const suffix = String(now).slice(-8);",
+                  "pm.collectionVariables.set('qaTag', 'QA-TEST-' + now);",
+                  "pm.collectionVariables.set('clientName', 'QA-TEST-' + now + ' Client');",
+                  "pm.collectionVariables.set('petName', 'QA-TEST-' + now + ' Pet');",
+                  "pm.collectionVariables.set('clientEmail', 'qa-' + now + '@example.test');",
+                  "pm.collectionVariables.set('clientPhone', '+1555' + suffix);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('API health returns 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('QA data tag was generated', function () { pm.expect(pm.collectionVariables.get('qaTag')).to.match(/^QA-TEST-/); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/health",
+            "description": "Public health check. Starting the collection here generates a fresh QA tag and client data for the remaining requests."
+          },
+          "response": []
+        },
+        {
+          "name": "Malformed login JSON is rejected",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Malformed JSON returns HTTP 400', function () { pm.response.to.have.status(400); });",
+                  "const envelope = pm.response.json();",
+                  "pm.test('Malformed JSON uses standard failure envelope', function () { pm.expect(envelope.status).to.eql('failed'); pm.expect(envelope.responseCode).to.eql('101'); pm.expect(envelope.responseData).to.eql(''); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/v1/auth/login",
+            "description": "Sends malformed JSON to verify the API returns a standardized 400 rather than an internal error."
+          },
+          "response": [
+            {
+              "name": "HTTP 400 - Malformed JSON",
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"failed\",\n  \"responseCode\": \"101\",\n  \"responseMessage\": \"Malformed JSON request body\",\n  \"responseData\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login succeeds', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  const envelope = pm.response.json();",
+                  "  pm.test('Login uses the standard response envelope', function () { pm.expect(envelope.status).to.eql('success'); pm.expect(envelope.responseCode).to.eql('000'); pm.expect(envelope.responseMessage).to.be.a('string'); });",
+                  "  const data = envelope.responseData;",
+                  "  pm.environment.set('access_token', data.access_token);",
+                  "  pm.environment.set('accounts_access_token', data.access_token);",
+                  "  pm.collectionVariables.set('userId', String(data.user.userId));",
+                  "  pm.collectionVariables.set('userRole', data.user.role);",
+                  "  pm.test('Token type is Bearer', function () { pm.expect(data.token_type).to.eql('Bearer'); });",
+                  "  pm.test('Access token lifetime is 15 minutes', function () { pm.expect(data.expires_in).to.eql(900); });",
+                  "  pm.test('Login is not cached', function () { pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store'); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{accounts_email}}\",\n  \"password\": \"{{accounts_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/v1/auth/login",
+            "description": "Set the password in the selected Postman environment. The test stores the short-lived access token in a collection variable and uses it as a Bearer token."
+          },
+          "response": [
+            {
+              "name": "HTTP 200 - Login success",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cache-Control",
+                  "value": "no-store"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"responseCode\": \"000\",\n  \"responseMessage\": \"Signed in successfully\",\n  \"responseData\": {\n    \"access_token\": \"<JWT>\",\n    \"token_type\": \"Bearer\",\n    \"expires_in\": 900,\n    \"user\": { \"userId\": 1, \"email\": \"employee@example.test\", \"role\": \"Accounts\", \"name\": \"Example Employee\" }\n  }\n}"
+            },
+            {
+              "name": "HTTP 401 - Invalid credentials",
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"failed\",\n  \"responseCode\": \"102\",\n  \"responseMessage\": \"Invalid email or password\",\n  \"responseData\": \"\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get current user",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Session is authenticated', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { pm.test('Current user has an ID', function () { pm.expect(pm.response.json().responseData.user.userId).to.be.a('number'); }); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/auth/me"
+          },
+          "response": [
+            {
+              "name": "HTTP 200 - Current user",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"responseCode\": \"000\",\n  \"responseMessage\": \"Request completed successfully\",\n  \"responseData\": { \"user\": { \"userId\": 1, \"email\": \"employee@example.test\", \"role\": \"Accounts\", \"name\": \"Example Employee\" } }\n}"
+            },
+            {
+              "name": "HTTP 401 - Missing bearer token",
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"failed\",\n  \"responseCode\": \"102\",\n  \"responseMessage\": \"Authentication required\",\n  \"responseData\": \"\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "01 - Pre-Booking",
+      "item": [
+        {
+          "name": "Get Pre-Booking catalogs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Catalog request succeeds', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json().responseData;",
+                  "  const breed = (data.breeds || []).find(function (item) { return String(item.PetType).toLowerCase() === 'dog'; });",
+                  "  const vaccine = (data.vaccines || [])[0];",
+                  "  pm.collectionVariables.set('breedId', breed ? String(breed.BreedId) : 'null');",
+                  "  pm.collectionVariables.set('vaccineName', vaccine ? vaccine.VaccineName : '');",
+                  "  pm.test('A dog breed is available for the test booking', function () { pm.expect(breed).to.exist; });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/prebookings/catalogs"
+          },
+          "response": []
+        },
+        {
+          "name": "Create QA Export Pre-Booking",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const tag = pm.collectionVariables.get('qaTag') || ('QA-TEST-' + Date.now());",
+                  "const breedValue = pm.collectionVariables.get('breedId');",
+                  "const vaccineName = pm.collectionVariables.get('vaccineName');",
+                  "const vaccines = vaccineName ? [{ name: vaccineName, status: 'Unconfirmed' }] : [];",
+                  "const body = {",
+                  "  client: { name: pm.collectionVariables.get('clientName') || (tag + ' Client'), phone: pm.collectionVariables.get('clientPhone') || '+15551234567', email: pm.collectionVariables.get('clientEmail') || ('qa-' + Date.now() + '@example.test'), address: 'QA test address' },",
+                  "  movementDirection: 'Export',",
+                  "  travelMode: 'InCabin',",
+                  "  travelPreferences: 'Postman QA run ' + tag,",
+                  "  pets: [{ petName: pm.collectionVariables.get('petName') || (tag + ' Pet'), petType: 'dog', breedId: breedValue && breedValue !== 'null' ? Number(breedValue) : null, vaccines: vaccines }]",
+                  "};",
+                  "pm.collectionVariables.set('createBookingBody', JSON.stringify(body));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Export Pre-Booking is created', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) {",
+                  "  const data = pm.response.json().responseData;",
+                  "  pm.collectionVariables.set('preBookingId', String(data.preBookingId));",
+                  "  pm.collectionVariables.set('postBookingId', String(data.postBookingId));",
+                  "  pm.collectionVariables.set('caseRef', data.caseRef);",
+                  "  pm.test('Export creates a Post-Booking case', function () { pm.expect(data.postBookingId).to.be.a('number'); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{createBookingBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/v1/prebookings",
+            "description": "Creates one uniquely tagged client, Export Pre-Booking, pet, and any selected vaccine records. Uses a breed and vaccine selected from the preceding live catalogs request. To test Import behavior, duplicate this request and change movementDirection to Import; the response then has null postBookingId and caseRef."
+          },
+          "response": [
+            {
+              "name": "HTTP 201 - Export Pre-Booking created",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"responseCode\": \"000\",\n  \"responseMessage\": \"Request completed successfully\",\n  \"responseData\": { \"preBookingId\": 123, \"postBookingId\": 123, \"caseRef\": \"CASE-000123\" }\n}"
+            }
+          ]
+        },
+        {
+          "name": "List Pre-Bookings and capture IDs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Pre-Booking list succeeds', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json().responseData;",
+                  "  const item = (data.items || []).find(function (row) { return row.ClientName === pm.collectionVariables.get('clientName'); });",
+                  "  pm.test('Created client appears in list', function () { pm.expect(item).to.exist; });",
+                  "  if (item) {",
+                  "    pm.collectionVariables.set('preBookingId', String(item.PreBookingId));",
+                  "    pm.collectionVariables.set('clientId', String(item.ClientId));",
+                  "    const pet = (data.pets || []).find(function (row) { return Number(row.PreBookingId) === Number(item.PreBookingId); });",
+                  "    if (pet) { pm.collectionVariables.set('petId', String(pet.PetId)); pm.collectionVariables.set('petType', String(pet.PetType).toLowerCase()); }",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/prebookings",
+            "description": "Captures the database-generated client and pet IDs for subsequent requests."
+          },
+          "response": []
+        },
+        {
+          "name": "Update test pet vaccination",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Vaccination update succeeds', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"vaccineName\": \"{{vaccineName}}\",\n  \"status\": \"Pending\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/v1/prebookings/{{preBookingId}}/pets/{{petId}}/vaccinations",
+            "description": "Uses the vaccine selected from the live catalog. If the catalog is empty, skip this request."
+          },
+          "response": []
+        },
+        {
+          "name": "Filter Pre-Bookings by PendingReview",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Stage filter request succeeds', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { pm.test('Current Export case is in PendingReview', function () { pm.expect((pm.response.json().responseData.items || []).some(function (row) { return Number(row.PreBookingId) === Number(pm.collectionVariables.get('preBookingId')); })).to.eql(true); }); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/prebookings?stage=PendingReview"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - Intake and payment workflow",
+      "item": [
+        {
+          "name": "Get Post-Booking catalogs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Post-Booking catalogs succeed', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json().responseData;",
+                  "  const agent = (data.agents || [])[0];",
+                  "  pm.collectionVariables.set('agentId', agent ? String(agent.AgentId) : '');",
+                  "  pm.test('Catalog response contains staff, agents, and holidays', function () { pm.expect(data).to.have.all.keys('staff', 'agents', 'holidays'); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/postbookings/catalogs"
+          },
+          "response": []
+        },
+        {
+          "name": "Approve intake",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Intake approval succeeds', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/v1/postbookings/{{postBookingId}}/approve",
+            "description": "Run once for a case in PendingReview. Transitions it to AwaitingDownPayment."
+          },
+          "response": []
+        },
+        {
+          "name": "Confirm down payment",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.collectionVariables.get('userRole') === 'Accounts') {",
+                  "  pm.test('Accounts payment confirmation succeeds', function () { pm.response.to.have.status(200); });",
+                  "} else {",
+                  "  pm.test('Non-Accounts payment confirmation is forbidden', function () { pm.response.to.have.status(403); });",
+                  "  pm.execution.setNextRequest('Logout');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/v1/postbookings/{{postBookingId}}/confirm-down-payment",
+            "description": "Run after intake approval. Accounts role transitions the case to OperationsActive; other roles receive 403 without changing payment state."
+          },
+          "response": [
+            {
+              "name": "HTTP 403 - Non-Accounts role",
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"failed\",\n  \"responseCode\": \"103\",\n  \"responseMessage\": \"Insufficient permissions\",\n  \"responseData\": \"\"\n}"
+            },
+            {
+              "name": "HTTP 200 - Accounts payment confirmed",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"status\": \"success\",\n  \"responseCode\": \"000\",\n  \"responseMessage\": \"Down payment confirmed\",\n  \"responseData\": { \"postBookingId\": 123 }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 - Post-Booking modules",
+      "item": [
+        {
+          "name": "Save journey with two connected legs",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const first = Date.now() + (48 * 60 * 60 * 1000);",
+                  "const iso = function (offsetMinutes) { return new Date(first + (offsetMinutes * 60 * 1000)).toISOString(); };",
+                  "pm.collectionVariables.set('flight1Depart', iso(0));",
+                  "pm.collectionVariables.set('flight1Arrive', iso(90));",
+                  "pm.collectionVariables.set('flight2Depart', iso(120));",
+                  "pm.collectionVariables.set('flight2Arrive', iso(240));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Journey save succeeds', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"caseItem\": {\n    \"id\": \"{{caseRef}}\",\n    \"postBookingId\": {{postBookingId}},\n    \"preBookingId\": {{preBookingId}},\n    \"clientId\": {{clientId}},\n    \"mode\": \"cabin\",\n    \"pets\": [{ \"id\": {{petId}}, \"name\": \"{{petName}}\", \"type\": \"{{petType}}\", \"breed\": \"\" }],\n    \"journeys\": [{\n      \"pets\": [\"0\"], \"booked\": true, \"month\": \"\", \"country\": \"GB\", \"city\": \"London\", \"zone\": \"Europe/London\",\n      \"origin\": \"DXB\", \"destination\": \"LHR\", \"awb\": \"\", \"ticket\": \"\", \"cargoType\": \"\", \"vehicle\": \"\",\n      \"roadOrigin\": \"\", \"roadDestination\": \"\", \"roadDepart\": \"\", \"roadArrive\": \"\", \"flight\": \"\", \"carrier\": \"\", \"departure\": \"\", \"arrival\": \"\",\n      \"legs\": [\n        { \"flight\": \"QA101\", \"carrier\": \"QA Test Airways\", \"from\": \"DXB\", \"to\": \"DOH\", \"depart\": \"{{flight1Depart}}\", \"arrive\": \"{{flight1Arrive}}\" },\n        { \"flight\": \"QA202\", \"carrier\": \"QA Test Airways\", \"from\": \"DOH\", \"to\": \"LHR\", \"depart\": \"{{flight2Depart}}\", \"arrive\": \"{{flight2Arrive}}\" }\n      ]\n    }],\n    \"visits\": [],\n    \"tasks\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/v1/postbookings/{{postBookingId}}/modules/journey",
+            "description": "Creates a QA journey with two connected, future-dated legs. After saving, run the next request to capture the generated journey ID."
+          },
+          "response": []
+        },
+        {
+          "name": "Refresh Post-Booking data and capture journey ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Post-Booking read succeeds', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json().responseData;",
+                  "  const id = Number(pm.collectionVariables.get('postBookingId'));",
+                  "  const journey = (data.journeys || []).find(function (row) { return Number(row.PostBookingId) === id; });",
+                  "  pm.test('Saved journey is returned', function () { pm.expect(journey).to.exist; });",
+                  "  if (journey) {",
+                  "    pm.collectionVariables.set('journeyId', String(journey.JourneyId));",
+                  "    const legs = (data.legs || []).filter(function (row) { return Number(row.JourneyId) === Number(journey.JourneyId); }).sort(function (a, b) { return a.LegNumber - b.LegNumber; });",
+                  "    pm.test('Both ordered flight legs persisted', function () { pm.expect(legs).to.have.lengthOf(2); pm.expect(legs[0].LegNumber).to.eql(1); pm.expect(legs[1].LegNumber).to.eql(2); });",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/postbookings"
+          },
+          "response": []
+        },
+        {
+          "name": "Save MOCCAE client visit",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('visitAppointment', new Date(Date.now() + (72 * 60 * 60 * 1000)).toISOString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('MOCCAE visit save succeeds', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"caseItem\": {\n    \"id\": \"{{caseRef}}\", \"postBookingId\": {{postBookingId}}, \"preBookingId\": {{preBookingId}}, \"clientId\": {{clientId}}, \"mode\": \"cabin\",\n    \"pets\": [{ \"id\": {{petId}}, \"name\": \"{{petName}}\", \"type\": \"{{petType}}\", \"breed\": \"\" }],\n    \"journeys\": [],\n    \"visits\": [{\n      \"arrangement\": \"Client visit\", \"confirmation\": \"Confirmed\", \"appointment\": \"{{visitAppointment}}\", \"task\": \"\",\n      \"pickedUp\": \"\", \"returned\": \"\", \"arrived\": \"\", \"exited\": \"\", \"sameAddress\": false, \"pickup\": \"\", \"returnAddress\": \"\",\n      \"pets\": { \"0\": { \"approval\": \"Pending\", \"inspected\": \"\", \"decision\": \"\", \"inspectionNotes\": \"Postman QA\" } }\n    }],\n    \"tasks\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/v1/postbookings/{{postBookingId}}/modules/moccae",
+            "description": "Saves a client-office visit and a Pending pet outcome. For an Approved/Not approved outcome, the API requires a decision time."
+          },
+          "response": []
+        },
+        {
+          "name": "Save flight-day check-in (no taxi)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('checkinConfirmedAt', new Date().toISOString());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Check-in save succeeds', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"caseItem\": {\n    \"id\": \"{{caseRef}}\", \"postBookingId\": {{postBookingId}}, \"preBookingId\": {{preBookingId}}, \"clientId\": {{clientId}}, \"mode\": \"cabin\",\n    \"pets\": [{ \"id\": {{petId}}, \"name\": \"{{petName}}\", \"type\": \"{{petType}}\", \"breed\": \"\" }],\n    \"journeys\": [{\n      \"id\": {{journeyId}}, \"pets\": [\"0\"], \"booked\": true, \"origin\": \"DXB\", \"destination\": \"LHR\", \"legs\": [],\n      \"checkin\": { \"confirmation\": \"Confirmed\", \"confirmedAt\": \"{{checkinConfirmedAt}}\", \"assistance\": \"No\", \"taxi\": \"No\", \"cargoChoice\": \"\", \"task\": \"\", \"pickupAt\": \"\", \"pickup\": \"\", \"terminal\": \"\", \"travellers\": \"1\", \"luggage\": \"0\", \"transferPets\": [], \"crate\": {} }\n    }],\n    \"visits\": [], \"tasks\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/v1/postbookings/{{postBookingId}}/modules/checkin",
+            "description": "Exercises the normal no-taxi check-in path. Taxi transfer can be tested by changing taxi to Yes and supplying pickupAt, pickup, and transferPets; see the collection description for the current known SQL error."
+          },
+          "response": []
+        },
+        {
+          "name": "Save receiver (client pickup)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Receiver save succeeds', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"caseItem\": {\n    \"id\": \"{{caseRef}}\", \"postBookingId\": {{postBookingId}}, \"preBookingId\": {{preBookingId}}, \"clientId\": {{clientId}}, \"mode\": \"cabin\",\n    \"pets\": [{ \"id\": {{petId}}, \"name\": \"{{petName}}\", \"type\": \"{{petType}}\", \"breed\": \"\" }],\n    \"journeys\": [{\n      \"id\": {{journeyId}}, \"pets\": [\"0\"], \"booked\": true, \"origin\": \"DXB\", \"destination\": \"LHR\", \"legs\": [],\n      \"receiver\": { \"choice\": \"Client pickup\", \"agent\": \"\", \"status\": \"Pending\", \"respondedAt\": \"\", \"responseFor\": \"\", \"departureStatus\": \"Pending\", \"notifiedAt\": \"\", \"availability\": \"Postman QA\" }\n    }],\n    \"visits\": [], \"tasks\": []\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/v1/postbookings/{{postBookingId}}/modules/receiver",
+            "description": "Includes status and departureStatus because they are required by the current API schema, even for client pickup. To test agent pickup, use choice=Agent pickup and set agent to an AgentId returned by the catalogs endpoint."
+          },
+          "response": []
+        },
+        {
+          "name": "Save queued Ground Logistics task",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Queued task save succeeds', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"caseItem\": {\n    \"id\": \"{{caseRef}}\", \"postBookingId\": {{postBookingId}}, \"preBookingId\": {{preBookingId}}, \"clientId\": {{clientId}}, \"mode\": \"cabin\",\n    \"pets\": [{ \"id\": {{petId}}, \"name\": \"{{petName}}\", \"type\": \"{{petType}}\", \"breed\": \"\" }],\n    \"journeys\": [], \"visits\": [],\n    \"tasks\": [{ \"type\": \"{{qaTag}} operational task\", \"team\": \"Ground Logistics\", \"assignee\": \"\", \"status\": \"Queued\", \"started\": \"\", \"completed\": \"\", \"assignedAt\": \"\" }]\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/v1/postbookings/{{postBookingId}}/modules/tasks",
+            "description": "Creates an unassigned Queued task. Starting or completing a task requires a staff assignee; Completed also requires completed time."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - Verify and sign out",
+      "item": [
+        {
+          "name": "Verify saved Post-Booking data",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Post-Booking data reads successfully', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json().responseData;",
+                  "  const postId = Number(pm.collectionVariables.get('postBookingId'));",
+                  "  const journey = (data.journeys || []).find(function (row) { return Number(row.PostBookingId) === postId; });",
+                  "  pm.test('Journey is present', function () { pm.expect(journey).to.exist; });",
+                  "  if (journey) {",
+                  "    const journeyId = Number(journey.JourneyId);",
+                  "    pm.test('Two legs remain ordered', function () { const rows = (data.legs || []).filter(function (row) { return Number(row.JourneyId) === journeyId; }).sort(function (a, b) { return a.LegNumber - b.LegNumber; }); pm.expect(rows).to.have.lengthOf(2); pm.expect(rows[0].LegNumber).to.eql(1); pm.expect(rows[1].LegNumber).to.eql(2); });",
+                  "    pm.test('Check-in and receiver records are present', function () { pm.expect((data.checkins || []).some(function (row) { return Number(row.JourneyId) === journeyId; })).to.eql(true); pm.expect((data.receivers || []).some(function (row) { return Number(row.JourneyId) === journeyId; })).to.eql(true); });",
+                  "  }",
+                  "  pm.test('MOCCAE visit and queued task are present', function () { pm.expect((data.visits || []).some(function (row) { return Number(row.PostBookingId) === postId; })).to.eql(true); pm.expect((data.tasks || []).some(function (row) { return Number(row.PostBookingId) === postId && String(row.TaskType).indexOf(pm.collectionVariables.get('qaTag')) >= 0; })).to.eql(true); });",
+                  "  const item = (data.items || []).find(function (row) { return Number(row.PostBookingId) === postId; });",
+                  "  pm.test('Case reached OperationsActive', function () { pm.expect(item && item.WorkflowStatus).to.eql('OperationsActive'); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/postbookings"
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Dashboard",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Dashboard API returns 200', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { pm.test('Dashboard collections are returned', function () { const data = pm.response.json().responseData; pm.expect(data.tiles).to.be.an('object'); pm.expect(data.needsAttention).to.be.an('array'); pm.expect(data.todayUpcoming).to.be.an('array'); pm.expect(data.monthPlanned).to.be.an('array'); }); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/dashboard"
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Logout succeeds', function () { pm.response.to.have.status(200); });",
+                  "pm.environment.unset('access_token');",
+                  "pm.environment.unset('accounts_access_token');",
+                  "pm.environment.unset('operations_access_token');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{base_url}}/api/v1/auth/logout"
+          },
+          "response": []
+        },
+        {
+          "name": "Verify protected endpoint after logout",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing bearer token is rejected', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/auth/me"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

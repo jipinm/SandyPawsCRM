@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SandyPaws CRM · Pre-bookings</title>
+<style>
+  :root {
+    color-scheme: light;
+    font: 16px system-ui, sans-serif;
+    color: #182a40;
+    background: #f0f4f8;
+    --line: #cdd8e3;
+    --blue: #204f82;
+    --muted: #516477;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  body:has(#booking[open]) { overflow: hidden; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: 2rem; }
+  h2 { font-size: 1.25rem; }
+  h3 { font-size: 1rem; }
+  [hidden] { display: none !important; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button, summary { cursor: pointer; }
+  :focus-visible { outline: 3px solid #5386bb; outline-offset: 2px; }
+  .brand { background: #182a40; color: white; padding: 18px max(20px, calc((100vw - 1120px)/2)); font-weight: 750; }
+  main { max-width: 1160px; margin: auto; padding: 28px 20px; }
+  .row, .modal-head, .pet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .row { flex-wrap: wrap; }
+  .card { border: 1px solid var(--line); border-radius: 10px; padding: 18px; background: white; }
+  .empty { text-align: center; padding: 60px 16px; }
+  #list, #notice { margin-top: 18px; }
+  #notice { color: #24553b; }
+  .booking-row + .booking-row { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; }
+  .muted { color: var(--muted); font-size: .9rem; line-height: 1.45; }
+  .btn {
+    min-height: 42px; padding: 8px 14px; border: 1px solid var(--line);
+    border-radius: 7px; background: white; font-weight: 650;
+  }
+  .btn:hover { background: #edf4fb; }
+  .primary { color: white; background: var(--blue); border-color: var(--blue); }
+  .primary:hover { background: #183d64; }
+  dialog { color: inherit; border: 1px solid var(--line); border-radius: 14px; }
+  dialog::backdrop { background: #182a4055; backdrop-filter: blur(3px); }
+  #booking {
+    width: min(840px, calc(100% - 36px)); max-width: none;
+    max-height: calc(100dvh - 36px); padding: 0; overflow: hidden;
+    background: #f0f4f8; box-shadow: 0 20px 70px #182a4040;
+  }
+  #booking[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+  .modal-head, .modal-foot { padding: 14px 20px; background: white; }
+  .modal-head { border-bottom: 1px solid var(--line); }
+  .modal-foot { display: flex; justify-content: flex-end; gap: 10px; border-top: 1px solid var(--line); }
+  #form { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px 20px; display: grid; gap: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .card > .grid, .card > #pets { margin-top: 12px; }
+  .wide { grid-column: 1 / -1; }
+  label { display: block; font-size: .9rem; font-weight: 650; }
+  input, select, textarea {
+    display: block; width: 100%; min-height: 41px; margin-top: 5px;
+    border: 1px solid #a8b9ca; border-radius: 6px; padding: 8px 10px; background: white;
+  }
+  select:disabled { background: #eff3f7; }
+  textarea { resize: vertical; }
+  .pet { border: 1px solid var(--line); border-radius: 8px; }
+  .pet + .pet { margin-top: 12px; }
+  .pet-head { padding: 9px 12px; background: #edf2f7; border-radius: 7px 7px 0 0; }
+  .pet-head h3 { overflow-wrap: anywhere; }
+  .pet-body { padding: 12px; }
+  .vaccine-section { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .vaccine-section p { margin-top: 5px; }
+  .checklist:not(:empty) { margin-top: 10px; }
+  .picker { width: 100%; margin-top: 12px; }
+  .picker summary {
+    list-style: none; display: flex; justify-content: space-between; gap: 8px;
+    border: 1px solid #a8b9ca; border-radius: 7px; padding: 10px 12px;
+    font-size: .9rem; font-weight: 650;
+  }
+  .picker summary::-webkit-details-marker { display: none; }
+  .picker summary::after { content: '⌄'; }
+  .picker[open] summary { border-radius: 7px 7px 0 0; }
+  .picker-panel { width: 100%; border: 1px solid #a8b9ca; border-top: 0; border-radius: 0 0 7px 7px; padding: 10px; }
+  .options { max-height: 13rem; overflow-y: auto; margin-top: 8px; }
+  .option {
+    display: block; width: 100%; text-align: left; overflow-wrap: anywhere;
+    padding: 10px; border: 0; border-radius: 5px; background: white;
+  }
+  .option:hover, .option:focus-visible { background: #edf4fb; }
+  .option:disabled { color: var(--muted); cursor: default; }
+  .add { width: 100%; margin-top: 12px; border-style: dashed; }
+  #discard { width: min(390px, calc(100% - 34px)); padding: 20px; }
+  #discard .row { justify-content: flex-end; margin-top: 16px; }
+  @media (max-width: 520px) {
+    #booking { width: calc(100% - 18px); max-height: calc(100dvh - 18px); }
+    #form, .modal-head, .modal-foot { padding: 12px; }
+    .grid { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<header class="brand">SandyPaws CRM</header>
+<main>
+  <div class="row">
+    <h1>Pre-bookings</h1>
+    <button type="button" id="open-booking" class="btn primary">+ New Booking</button>
+  </div>
+  <p id="notice" role="status" hidden></p>
+  <div id="list" class="card">
+    <div id="empty" class="empty">
+      <h2>No pre-bookings yet</h2>
+      <p class="muted">Use New Booking to add a client and their pets.</p>
+    </div>
+  </div>
+</main>
+
+<dialog id="booking" aria-labelledby="booking-title">
+  <header class="modal-head">
+    <h2 id="booking-title" tabindex="-1" autofocus>New Booking</h2>
+    <button type="button" class="btn" id="close-booking" aria-label="Close new booking">×</button>
+  </header>
+  <form id="form">
+    <section class="card" aria-labelledby="client-title">
+      <h3 id="client-title">Client details</h3>
+      <div class="grid">
+        <label>Client name<input name="client" maxlength="150" required></label>
+        <label>Phone number<input name="phone" type="tel" placeholder="+971 …" maxlength="30" required></label>
+        <label>Email<input name="email" type="email" maxlength="254" required></label>
+        <label>Address line 1<input name="addressLine1" maxlength="125" required></label>
+        <label>Address line 2 (optional)<input name="addressLine2" maxlength="125"></label>
+        <label>City<input name="city" maxlength="70" required></label>
+        <label>Emirate / State / Province (optional)<input name="region" maxlength="70"></label>
+        <label>Postal code (optional)<input name="postalCode" maxlength="20"></label>
+        <label>Country<input name="country" maxlength="60" required></label>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="travel-title">
+      <h3 id="travel-title">Travel details</h3>
+      <div class="grid">
+        <label>Movement direction
+          <select name="movement" required><option value="">Select direction</option><option>Import</option><option>Export</option></select>
+        </label>
+        <label>Travel mode
+          <select name="mode" required>
+            <option value="">Select mode</option>
+            <option>In-cabin</option><option>Excess baggage</option><option>Manifest cargo</option>
+            <option>Private jet</option><option>Land transport</option>
+          </select>
+        </label>
+        <label class="wide">Travel preferences (optional)<textarea name="preferences" rows="2" maxlength="1000"></textarea></label>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="pets-title">
+      <div class="row">
+        <h3 id="pets-title">Pets travelling</h3>
+        <span id="count" class="muted" aria-live="polite"></span>
+      </div>
+      <div id="pets"></div>
+      <button type="button" id="add-pet" class="btn add">+ Add another pet</button>
+    </section>
+  </form>
+  <footer class="modal-foot">
+    <button type="button" class="btn" id="cancel-booking">Cancel</button>
+    <button type="submit" class="btn primary" form="form">Create Pre-booking</button>
+  </footer>
+</dialog>
+
+<dialog id="discard" aria-labelledby="discard-title">
+  <h2 id="discard-title">Discard this pre-booking?</h2>
+  <form method="dialog" class="row">
+    <button class="btn" value="keep" autofocus>Keep editing</button>
+    <button class="btn primary" value="discard">Discard</button>
+  </form>
+</dialog>
+
+<template id="pet-template">
+  <article class="pet">
+    <div class="pet-head">
+      <h3 class="pet-title"></h3>
+      <button type="button" class="btn remove-pet">Remove</button>
+    </div>
+    <div class="pet-body">
+      <div class="grid">
+        <label class="wide">Pet name (optional)<input class="pet-name" maxlength="150" placeholder="e.g. Luna"></label>
+        <label>Pet type
+          <select class="pet-type" required><option value="">Select pet type</option><option>Dog</option><option>Cat</option><option>Other</option></select>
+        </label>
+        <label>Breed (optional)<select class="breed" disabled><option value="">Select pet type first</option></select></label>
+      </div>
+      <section class="vaccine-section">
+        <h3>Vaccination checklist</h3>
+        <p class="muted breed-note">Select a breed for its default checklist, or add vaccines individually.</p>
+        <div class="grid checklist"></div>
+        <details class="picker">
+          <summary>Search or enter a vaccine name</summary>
+          <div class="picker-panel">
+            <label>Vaccine name<input type="search" class="vaccine-query" autocomplete="off" maxlength="150" placeholder="Search the catalog"></label>
+            <div class="options"></div>
+          </div>
+        </details>
+        <p class="muted feedback" role="status"></p>
+      </section>
+    </div>
+  </article>
+</template>
+
+<script>
+  const booking = document.querySelector('#booking');
+  const discard = document.querySelector('#discard');
+  const form = document.querySelector('#form');
+  const pets = document.querySelector('#pets');
+  const opener = document.querySelector('#open-booking');
+  const records = [];
+  const sampleBreeds = {
+    Dog: {'Labrador Retriever': ['Rabies', 'DHPP'], 'Golden Retriever': ['Rabies', 'DHPP'], Poodle: ['Rabies', 'DHPP']},
+    Cat: {'Domestic Shorthair': ['Rabies', 'FVRCP'], Persian: ['Rabies', 'FVRCP'], Ragdoll: []}
+  };
+  const clean = value => value.trim().replace(/\s+/g, ' ');
+  const key = value => clean(value).toLowerCase();
+  const catalog = new Map(['Rabies', 'DHPP', 'FVRCP', 'Bordetella', 'Leptospirosis'].map(name => [key(name), name]));
+  const petCount = count => `${count} ${count === 1 ? 'pet' : 'pets'}`;
+
+  function updatePetTitles() {
+    [...pets.children].forEach((pet, index) => {
+      const ordinal = `Pet ${index + 1}`;
+      const name = clean(pet.querySelector('.pet-name').value);
+      const title = name ? `${ordinal} · ${name}` : ordinal;
+      pet.querySelector('.pet-title').textContent = title;
+      const remove = pet.querySelector('.remove-pet');
+      remove.hidden = pets.children.length < 2;
+      remove.setAttribute('aria-label', `Remove ${title}`);
+    });
+    document.querySelector('#count').textContent = petCount(pets.children.length);
+  }
+
+  function vaccineRows(pet) {
+    return [...pet.querySelectorAll('[data-vaccine]')];
+  }
+
+  function addVaccineRow(pet, name, manual = false) {
+    const label = document.createElement('label');
+    const select = document.createElement('select');
+    select.dataset.vaccine = name;
+    if (manual) select.dataset.manual = '';
+    for (const status of ['Unconfirmed', 'Pending', 'Completed']) select.add(new Option(status));
+    label.append(name, select);
+    pet.querySelector('.checklist').append(label);
+  }
+
+  function setBreedVaccines(pet, type, breed) {
+    const defaults = sampleBreeds[type]?.[breed] ?? [];
+    const defaultKeys = new Set(defaults.map(key));
+    const existing = new Set();
+    for (const row of vaccineRows(pet)) {
+      const nameKey = key(row.dataset.vaccine);
+      if (defaultKeys.has(nameKey) || row.hasAttribute('data-manual')) existing.add(nameKey);
+      else row.closest('label').remove();
+    }
+    for (const name of defaults) {
+      if (!existing.has(key(name))) addVaccineRow(pet, name);
+    }
+    pet.querySelector('.breed-note').textContent = defaults.length
+      ? 'Sample checklist for the selected breed.'
+      : breed ? 'This breed has no default checklist. Add vaccines individually.'
+      : 'Select a breed for its default checklist, or add vaccines individually.';
+  }
+
+  function setupPicker(pet) {
+    const picker = pet.querySelector('.picker');
+    const query = pet.querySelector('.vaccine-query');
+    const options = pet.querySelector('.options');
+
+    function renderOptions() {
+      options.replaceChildren();
+      const typed = clean(query.value);
+      const filter = key(typed);
+      const onPet = new Set(vaccineRows(pet).map(row => key(row.dataset.vaccine)));
+      const available = new Map(catalog);
+      for (const row of vaccineRows(pets)) available.set(key(row.dataset.vaccine), row.dataset.vaccine);
+
+      function appendOption(name, isNew = false) {
+        const option = document.createElement('button');
+        option.type = 'button';
+        option.className = 'option';
+        option.disabled = onPet.has(key(name));
+        option.textContent = isNew ? `Add “${name}”` : name;
+        if (option.disabled) option.textContent += ' · Already added';
+        option.addEventListener('click', () => {
+          addVaccineRow(pet, name, true);
+          query.value = '';
+          picker.open = false;
+          pet.querySelector('.feedback').textContent = `${name} added.`;
+          picker.querySelector('summary').focus();
+        });
+        options.append(option);
+      }
+
+      for (const [nameKey, name] of available) {
+        if (nameKey.includes(filter)) appendOption(name);
+      }
+      if (filter && !available.has(filter)) appendOption(typed, true);
+    }
+
+    picker.addEventListener('toggle', () => {
+      if (!picker.open) return;
+      for (const other of pets.querySelectorAll('.picker[open]')) {
+        if (other !== picker) other.open = false;
+      }
+      renderOptions();
+      query.focus();
+    });
+    query.addEventListener('input', renderOptions);
+    query.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        picker.open = false;
+        picker.querySelector('summary').focus();
+      }
+      if (event.key === 'Enter' && !event.isComposing) {
+        event.preventDefault();
+        options.querySelector('button:not(:disabled)')?.focus();
+      }
+    });
+    return renderOptions;
+  }
+
+  function addPet(focus = false) {
+    const pet = document.querySelector('#pet-template').content.firstElementChild.cloneNode(true);
+    const name = pet.querySelector('.pet-name');
+    const type = pet.querySelector('.pet-type');
+    const breed = pet.querySelector('.breed');
+    const refreshPicker = setupPicker(pet);
+
+    function updateBreed() {
+      setBreedVaccines(pet, type.value, breed.value);
+      if (pet.querySelector('.picker').open) refreshPicker();
+    }
+
+    name.addEventListener('input', updatePetTitles);
+    type.addEventListener('change', () => {
+      const breeds = Object.keys(sampleBreeds[type.value] ?? {});
+      const placeholder = !type.value ? 'Select pet type first' : breeds.length ? 'Select breed' : 'No sample breeds';
+      breed.replaceChildren(new Option(placeholder, ''), ...breeds.map(value => new Option(value)));
+      breed.disabled = !breeds.length;
+      updateBreed();
+    });
+    breed.addEventListener('change', updateBreed);
+    pet.querySelector('.remove-pet').addEventListener('click', () => {
+      if (pets.children.length < 2) return;
+      const next = pet.nextElementSibling ?? pet.previousElementSibling;
+      pet.remove();
+      updatePetTitles();
+      next.querySelector('.pet-name').focus();
+    });
+    pets.append(pet);
+    updatePetTitles();
+    if (focus) name.focus();
+  }
+
+  function closeBooking() {
+    booking.close();
+    opener.focus();
+  }
+
+  function requestClose() {
+    const hasFields = [...new FormData(form).values()].some(value => value.trim());
+    const hasPets = pets.children.length > 1 ||
+      [...pets.querySelectorAll('.pet-name, .pet-type, .vaccine-query')].some(field => field.value.trim()) ||
+      vaccineRows(pets).length > 0;
+    if (hasFields || hasPets) {
+      discard.returnValue = '';
+      discard.showModal();
+    } else closeBooking();
+  }
+
+  opener.addEventListener('click', () => {
+    form.reset();
+    pets.replaceChildren();
+    addPet();
+    booking.showModal();
+    form.scrollTop = 0;
+  });
+  document.querySelector('#add-pet').addEventListener('click', () => addPet(true));
+  document.querySelector('#close-booking').addEventListener('click', requestClose);
+  document.querySelector('#cancel-booking').addEventListener('click', requestClose);
+  booking.addEventListener('cancel', event => {
+    event.preventDefault();
+    requestClose();
+  });
+  discard.addEventListener('close', () => {
+    if (discard.returnValue === 'discard') closeBooking();
+  });
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const details = Object.fromEntries(new FormData(form));
+    details.clientAddress = ['addressLine1', 'addressLine2', 'city', 'region', 'postalCode', 'country']
+      .map(field => details[field].trim()).filter(Boolean).join(', ');
+    const entries = [...pets.children].map(pet => ({
+      name: clean(pet.querySelector('.pet-name').value),
+      type: pet.querySelector('.pet-type').value,
+      breed: pet.querySelector('.breed').value,
+      vaccines: vaccineRows(pet).map(row => ({name: row.dataset.vaccine, status: row.value}))
+    }));
+    for (const pet of entries) {
+      for (const vaccine of pet.vaccines) catalog.set(key(vaccine.name), vaccine.name);
+    }
+    records.unshift({details, pets: entries, numberOfPets: entries.length});
+
+    const row = document.createElement('article');
+    row.className = 'booking-row';
+    const title = document.createElement('h2');
+    title.textContent = details.client.trim();
+    const description = document.createElement('p');
+    description.className = 'muted';
+    const names = entries.map((pet, index) => pet.name || `Pet ${index + 1}`).join(', ');
+    description.textContent = `${details.movement} · ${details.mode} · ${petCount(entries.length)} · ${names}`;
+    row.append(title, description);
+    document.querySelector('#empty').hidden = true;
+    document.querySelector('#list').prepend(row);
+    closeBooking();
+    const notice = document.querySelector('#notice');
+    notice.hidden = false;
+    notice.textContent = `Demo pre-booking created for ${petCount(entries.length)}.`;
+  });
+</script>
+</body>
+</html>

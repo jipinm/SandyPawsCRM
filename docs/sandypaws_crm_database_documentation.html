@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SandyPaws CRM — Database Reference</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f7fa;--card:#fff;--ink:#1b2433;--mute:#5d6b7f;--line:#e2e7ee;--pri:#0f766e;--pri-bg:#e3f4f1;--amb:#b45309;--amb-bg:#fdf1de;--vio:#5b4bc4;--vio-bg:#ece9fb;--red:#b42318;--red-bg:#fdeceb;--code:#f0f3f7;--r:12px;--side:268px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 'IBM Plex Sans',system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+code,pre,.mono{font-family:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace}
+code{background:var(--code);padding:1px 6px;border-radius:5px;font-size:.84em;word-break:break-word}
+a{color:var(--pri)}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:10px 20px;padding-top:max(10px,env(safe-area-inset-top))}
+.top b{font-weight:600;white-space:nowrap}.top .ver{color:var(--mute);font-size:13px;white-space:nowrap}
+.search{margin-left:auto;position:relative;flex:0 1 340px;width:100%}
+.search input{width:100%;font:inherit;padding:8px 12px 8px 34px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.search svg{position:absolute;left:10px;top:11px;width:16px;height:16px;color:var(--mute)}
+.menu{display:none;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;font:inherit;cursor:pointer}
+.wrap{display:flex;max-width:1440px;margin:0 auto}
+nav{width:var(--side);flex:none;position:sticky;top:58px;align-self:flex-start;height:calc(100vh - 58px);overflow:auto;padding:20px 12px 40px 20px}
+nav a{display:block;padding:7px 12px;border-radius:8px;color:var(--mute);text-decoration:none;font-size:14px;border-left:3px solid transparent}
+nav a:hover{background:#fff;color:var(--ink)}
+nav a.on{background:var(--pri-bg);color:var(--pri);font-weight:500;border-left-color:var(--pri)}
+main{flex:1;min-width:0;padding:24px 24px 80px}
+section{margin-bottom:56px}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.15;margin:0 0 8px;letter-spacing:-.02em}
+h2{font-size:24px;margin:0 0 6px;letter-spacing:-.01em}
+h3{font-size:17px;margin:0}
+.lead{color:var(--mute);max-width:75ch;margin:0 0 20px}
+.hero{background:linear-gradient(135deg,#fff 40%,var(--pri-bg));border:1px solid var(--line);border-radius:16px;padding:28px;margin-bottom:28px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.g3{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.g4{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.meta dt{font-size:12.5px;color:var(--mute)}.meta dd{margin:0 0 10px;font-weight:500;word-break:break-word}
+.stat{text-align:left;border-top:3px solid var(--pri)}.stat.a{border-color:var(--amb)}.stat.v{border-color:var(--vio)}
+.stat .n{font-size:32px;font-weight:600;line-height:1.1}.stat .l{color:var(--mute);font-size:13.5px}
+.callout{border-left:4px solid var(--pri);background:var(--pri-bg);padding:14px 18px;border-radius:0 var(--r) var(--r) 0;margin:16px 0}
+.callout.a{border-color:var(--amb);background:var(--amb-bg)}
+.tag{display:inline-block;font-size:12px;font-weight:500;padding:2px 9px;border-radius:99px;background:var(--pri-bg);color:var(--pri);white-space:nowrap}
+.tag.a{background:var(--amb-bg);color:var(--amb)}.tag.v{background:var(--vio-bg);color:var(--vio)}.tag.r{background:var(--red-bg);color:var(--red)}.tag.g{background:var(--code);color:var(--mute)}
+.conv h3{margin-bottom:8px}.conv ul{margin:0;padding-left:18px;color:var(--ink)}.conv li{margin-bottom:5px}
+.flow{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.step{flex:1;min-width:180px;text-align:center;padding:14px;border-radius:var(--r);border:1px solid var(--line);background:#fff}
+.step.s1{border-top:3px solid var(--amb)}.step.s2{border-top:3px solid var(--vio)}.step.s3{border-top:3px solid var(--pri)}
+.arrow{align-self:center;color:var(--mute);font-size:12.5px;text-align:center;flex:0 0 120px}
+.rel{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.rel div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13.5px}
+.rel b{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:12.5px}
+.rel .c{float:right;color:var(--pri);font-family:'IBM Plex Mono',monospace;font-size:12px}
+.tabs{display:flex;gap:6px;margin:14px 0;flex-wrap:wrap}
+.tabs button,.chip{font:inherit;font-size:13.5px;border:1px solid var(--line);background:#fff;padding:6px 14px;border-radius:99px;cursor:pointer;color:var(--mute)}
+.tabs button.on,.chip.on{background:var(--pri);border-color:var(--pri);color:#fff}
+details.t{background:#fff;border:1px solid var(--line);border-radius:var(--r);margin-bottom:10px;overflow:hidden}
+details.t>summary{list-style:none;cursor:pointer;padding:13px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+details.t>summary::-webkit-details-marker{display:none}
+details.t>summary::before{content:'';width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);transition:transform .15s;flex:none}
+details.t[open]>summary::before{transform:rotate(45deg)}
+details.t>summary:hover{background:var(--bg)}
+.tn{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:14.5px}
+.sd{color:var(--mute);font-size:13.5px;flex-basis:100%;padding-left:18px;margin-top:-2px}
+.tbody{padding:0 18px 16px;border-top:1px solid var(--line)}
+.sc{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:720px}
+th{background:var(--bg);text-align:left;font-weight:600;padding:8px 12px;white-space:nowrap;position:sticky;top:0}
+td{padding:8px 12px;border-top:1px solid var(--line);vertical-align:top}
+tr:hover td{background:#fafcfd}
+td:first-child{white-space:nowrap}.nn{color:var(--mute);text-align:center}
+.cons{display:flex;flex-wrap:wrap;gap:4px}
+.cons code{background:var(--vio-bg);color:var(--vio);font-size:11.5px}
+.vcard h3,.pcard h3{font-family:'IBM Plex Mono',monospace;font-size:14.5px;font-weight:500;margin-bottom:6px}
+.vcard p,.pcard p{margin:0 0 10px;color:var(--mute);font-size:14px}
+.cols{display:flex;flex-wrap:wrap;gap:4px}.cols code{font-size:11.5px}
+.pcard dl{margin:0;font-size:13.5px}.pcard dt{font-weight:600;margin-top:8px}.pcard dd{margin:2px 0 0}
+.pcard li{margin-bottom:3px}.pcard ul{margin:2px 0 0;padding-left:18px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.err-n{font-family:'IBM Plex Mono',monospace;font-weight:500;color:var(--amb)}
+.proc td:first-child .err-n{color:var(--vio)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.steps li{counter-increment:s;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:12px 16px 12px 52px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--pri-bg);color:var(--pri);display:grid;place-items:center;font-weight:600;font-size:13px}
+.code{position:relative;margin:12px 0}
+.code pre{margin:0;background:#1f2937;color:#e5e9f0;border-radius:var(--r);padding:16px;overflow-x:auto;font-size:12.5px;line-height:1.55}
+.code button{position:absolute;right:10px;top:10px;font:inherit;font-size:12px;background:#374151;color:#fff;border:0;border-radius:6px;padding:4px 10px;cursor:pointer}
+.empty{display:none;text-align:center;color:var(--mute);padding:30px}
+.hide{display:none!important}
+footer{color:var(--mute);font-size:13px;text-align:center;padding:20px}
+@media(max-width:900px){
+ .menu{display:block}
+ nav{position:fixed;left:0;top:0;bottom:0;height:auto;z-index:40;background:#fff;box-shadow:4px 0 24px rgba(0,0,0,.12);transform:translateX(-105%);transition:transform .2s;padding-top:70px;width:280px}
+ nav.open{transform:none}
+ main{padding:16px 14px 60px}.top{padding:10px 12px}.top .ver{display:none}.arrow{flex-basis:100%}.hero{padding:20px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="top">
+ <button class="menu" id="menu" aria-label="Open navigation">☰ Menu</button>
+ <b>SandyPaws CRM</b><span class="ver">Database Reference · v1.0.0</span>
+ <label class="search"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="9" r="6"/><path d="m14 14 4 4"/></svg>
+ <input id="q" type="search" placeholder="Search tables, columns, errors, procedures…" aria-label="Search documentation"></label>
+</header>
+<div class="wrap">
+<nav id="nav" aria-label="Sections">
+ <a href="#overview">1. Overview</a><a href="#standards">2. Standards</a><a href="#erd">3. Entity relationships</a>
+ <a href="#parta">4. Users &amp; Pre-Booking</a><a href="#partb">5. Post-Booking &amp; Operations</a>
+ <a href="#views">6. Views &amp; functions</a><a href="#procs">7. Stored procedures</a>
+ <a href="#errors">8. Triggers &amp; errors</a><a href="#deploy">9. Deployment guide</a>
+</nav>
+<main>
+<section id="overview">
+ <div class="hero">
+  <span class="tag">Phase 1 · Users, Pre-Booking &amp; Post-Booking</span>
+  <h1 style="margin-top:12px">SandyPaws CRM database reference</h1>
+  <p class="lead" style="margin:0">The <code>SandyPawsCRM</code> database runs pet relocation from first client intake (Pre-Booking) to full export execution (Post-Booking). The Node.js API validates requests; the database enforces the rules again with composite foreign keys, <code>CHECK</code> constraints and <code>AFTER INSERT, UPDATE</code> triggers.</p>
+ </div>
+ <div class="grid g2">
+  <div class="card"><dl class="meta" style="margin:0" id="meta"></dl></div>
+  <div class="card"><h3>What this document covers</h3><p style="color:var(--mute);margin:8px 0 0">System design and conventions, the full data dictionary for 23 tables, views, the six stored procedures that form the API contract, every trigger error code, and the steps to deploy and verify the database.</p>
+   <div class="callout a" style="margin-bottom:0"><b>Source scripts:</b> <code>01_create_database_and_tables.sql</code> <code>02_views.sql</code> <code>03_procedures_and_triggers.sql</code></div></div>
+ </div>
+ <h2 style="margin-top:28px">Schema inventory</h2>
+ <div class="grid g4" id="inv"></div>
+</section>
+
+<section id="standards">
+ <h2>Design standards &amp; conventions</h2>
+ <p class="lead">Rules every table, column and constraint follows.</p>
+ <div class="grid g3 conv">
+  <div class="card"><h3>Naming</h3><ul><li>Tables and views: <code>PascalCase</code> plural nouns in <code>dbo</code>; views start with <code>vw_</code></li><li>Columns: <code>PascalCase</code> singular; primary keys are <code>&lt;Entity&gt;Id</code> (<code>INT IDENTITY(1,1)</code>)</li></ul></div>
+  <div class="card"><h3>Constraint names</h3><ul><li>Primary key: <code>PK_&lt;Table&gt;</code></li><li>Foreign key: <code>FK_&lt;Child&gt;_&lt;Parent/Role&gt;</code></li><li>Unique: <code>UQ_&lt;Table&gt;_&lt;Columns&gt;</code></li><li>Check: <code>CK_&lt;Table&gt;_&lt;Rule&gt;</code></li><li>Default: <code>DF_&lt;Table&gt;_&lt;Column&gt;</code></li></ul></div>
+  <div class="card"><h3>Time &amp; time zones</h3><ul><li><code>CreatedAt</code>: UTC, <code>DATETIME2(3)</code>, default <code>SYSUTCDATETIME()</code></li><li>Operational and flight events: <code>DATETIMEOFFSET(0)</code>, keeping local wall-clock time and UTC offset</li><li>Destination zones: Windows names (e.g. <code>GMT Standard Time</code>) for <code>AT TIME ZONE</code></li></ul></div>
+  <div class="card"><h3>Airport codes</h3><p style="margin:0;color:var(--mute)"><code>CHAR(3)</code>, validated with <code>COLLATE Latin1_General_BIN2 LIKE '[A-Z][A-Z][A-Z]'</code> so only uppercase IATA codes pass.</p></div>
+  <div class="card"><h3>Country codes</h3><p style="margin:0;color:var(--mute)"><code>CHAR(2)</code>, validated with <code>COLLATE Latin1_General_BIN2 LIKE '[A-Z][A-Z]'</code> for uppercase ISO 3166-1 alpha-2.</p></div>
+  <div class="card"><h3>Case reference</h3><p style="margin:0 0 6px;color:var(--mute)">Computed, never stored:</p><code>'SP-' + RIGHT('0000' + CAST(PostBookingId AS VARCHAR(10)), 4)</code><p style="margin:8px 0 0;color:var(--mute)">Example: <code>42</code> → <code>SP-0042</code></p></div>
+ </div>
+</section>
+
+<section id="erd">
+ <h2>Entity relationships</h2>
+ <p class="lead">Each card reads parent → child. Cardinality is shown on the right.</p>
+ <h3 style="margin:18px 0 10px">Case lifecycle</h3>
+ <div class="flow">
+  <div class="step s1"><span class="tag a">Start</span><br><b>PendingReview</b><br><small style="color:var(--mute)">Created by <code>usp_CreatePreBooking</code> for Export</small></div>
+  <div class="arrow">→<br><code>usp_ApproveIntake</code></div>
+  <div class="step s2"><span class="tag v">Accounts</span><br><b>AwaitingDownPayment</b></div>
+  <div class="arrow">→<br><code>usp_ConfirmDownPayment</code></div>
+  <div class="step s3"><span class="tag">Live</span><br><b>OperationsActive</b></div>
+ </div>
+ <h3 style="margin:26px 0 10px">Relationships</h3>
+ <div class="rel" id="rel"></div>
+</section>
+
+<section id="parta">
+ <h2>Data dictionary · Part A: Users &amp; Pre-Booking</h2>
+ <p class="lead">8 tables. Open a table to see its columns, constraints and descriptions.</p>
+ <div id="A"></div>
+</section>
+<section id="partb">
+ <h2>Data dictionary · Part B: Post-Booking &amp; Operations</h2>
+ <p class="lead">15 tables covering export cases, tasks, journeys, flights, receivers, MOCCAE inspections, check-ins, transfers, road transport and holidays.</p>
+ <div id="B"></div>
+</section>
+
+<section id="views">
+ <h2>Views &amp; scalar function</h2>
+ <div class="card" style="margin:14px 0"><h3 class="mono" style="font-size:14.5px">dbo.fn_CaseReference</h3>
+  <p style="margin:6px 0 8px;color:var(--mute)">Formats <code>PostBookingId</code> as a zero-padded case reference (<code>SP-0001</code>, <code>SP-1042</code>). Returns <code>NULL</code> for a <code>NULL</code> input.</p><code>dbo.fn_CaseReference(@PostBookingId INT) RETURNS VARCHAR(20)</code></div>
+ <div class="grid g2" id="V"></div>
+</section>
+
+<section id="procs">
+ <h2>Stored procedures · API contract</h2>
+ <p class="lead">Every mutating procedure runs in an explicit <code>BEGIN TRANSACTION</code> with <code>SET XACT_ABORT ON</code> and <code>SET NOCOUNT ON</code>.</p>
+ <div class="grid g2" id="P"></div>
+</section>
+
+<section id="errors">
+ <h2>Triggers &amp; error catalog</h2>
+ <p class="lead">A trigger that finds a violation rolls back the transaction and raises <code>THROW 500xx</code>. Map these codes to <code>400 Bad Request</code> or <code>409 Conflict</code> in the API.</p>
+ <div class="chips" id="chips"></div>
+ <div class="card" style="padding:0"><div class="sc" style="margin:0;border:0"><table id="E"><thead><tr><th>Code</th><th>Raised by</th><th>Table</th><th>Rule enforced</th></tr></thead><tbody></tbody></table></div></div>
+</section>
+
+<section id="deploy">
+ <h2>Deployment &amp; onboarding</h2>
+ <h3 style="margin:18px 0 10px">Script execution order</h3>
+ <p class="lead" style="margin-bottom:12px">Run in SSMS, Azure Data Studio or <code>sqlcmd</code>, one after another.</p>
+ <ol class="steps">
+  <li><code>01_create_database_and_tables.sql</code><br>Creates <code>SandyPawsCRM</code> and all 23 base tables with constraints.</li>
+  <li><code>02_views.sql</code><br>Creates <code>dbo.fn_CaseReference</code> and all 11 views.</li>
+  <li><code>03_procedures_and_triggers.sql</code><br>Creates 13 triggers and 6 stored procedures.</li>
+  <li><code>04_indexes.sql</code> <span class="tag a">Next step</span><br>Adds non-clustered indexes on foreign keys, search keys and status/date predicates.</li>
+  <li><code>05_seed_data.sql</code> <span class="tag g">Optional</span><br>Loads master data and test cases.</li>
+  <li><code>06_optional_confirmed_columns.sql</code> <span class="tag g">Optional</span><br>Applies confirmed post-review schema extensions.</li>
+ </ol>
+ <h3 style="margin:26px 0 4px">Verification queries</h3>
+ <p class="lead" style="margin-bottom:0">Run after steps 1–3. Expected: 23 tables, 11 views, 1 function, 6 procedures, 13 triggers.</p>
+ <div class="code"><button>Copy</button><pre>USE SandyPawsCRM;
+GO
+
+-- 1. Verify expected object counts
+SELECT
+    SUM(CASE WHEN type = 'U'  THEN 1 ELSE 0 END) AS UserTables,
+    SUM(CASE WHEN type = 'V'  THEN 1 ELSE 0 END) AS Views,
+    SUM(CASE WHEN type = 'FN' THEN 1 ELSE 0 END) AS ScalarFunctions,
+    SUM(CASE WHEN type = 'P'  THEN 1 ELSE 0 END) AS StoredProcedures,
+    SUM(CASE WHEN type = 'TR' THEN 1 ELSE 0 END) AS Triggers
+FROM sys.objects
+WHERE is_ms_shipped = 0;
+
+-- 2. Verify no untrusted foreign keys or check constraints exist
+SELECT name, parent_object_id, is_not_trusted
+FROM sys.check_constraints WHERE is_not_trusted = 1
+UNION ALL
+SELECT name, parent_object_id, is_not_trusted
+FROM sys.foreign_keys WHERE is_not_trusted = 1;</pre></div>
+ <h3 style="margin:26px 0 10px">Notes for the engineering team</h3>
+ <div class="grid g3">
+  <div class="card"><span class="tag">Case reference</span><p style="margin:8px 0 0;color:var(--mute)"><code>PostBookings</code> has no stored <code>CaseRef</code>, which prevents sequence drift. <code>dbo.fn_CaseReference</code> computes it the same way in every view and procedure.</p></div>
+  <div class="card"><span class="tag a">Super Admin role</span><p style="margin:8px 0 0;color:var(--mute)">The holiday trigger accepts <code>Admin</code>, <code>SuperAdmin</code> and <code>Super Admin</code>. Standardise the role string in the Node.js auth middleware, then tighten the trigger.</p></div>
+  <div class="card"><span class="tag v">Arrival time changes</span><p style="margin:8px 0 0;color:var(--mute)"><code>vw_NeedsAttention</code> shows delays from the latest <code>FlightLegStatusEvents</code> row with status <code>Delayed</code>. Extend <code>FlightLegs</code> or the events table if revised arrival times need tracking.</p></div>
+ </div>
+</section>
+<div class="empty" id="empty">No matches. Try a table name, column, or error code such as <code>50007</code>.</div>
+<footer>SandyPaws CRM · Schema 1.0.0 · Microsoft SQL Server 2019+ (2016 SP1+ compatible) · Last updated November 26, 2026</footer>
+</main>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'),fm=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+const meta=[['System','SandyPaws CRM (Pet Relocation & Export Management Platform)'],['Database','SandyPawsCRM'],['Target DBMS','SQL Server 2019 or later (2016 SP1+ compatible)'],['Schema version','1.0.0 (Phase 1)'],['Standard','ISO/IEC/IEEE 26514 & ANSI/ISO Data Dictionary Specification'],['Last updated','November 26, 2026']];
+$('#meta').innerHTML=meta.map(m=>`<dt>${m[0]}</dt><dd>${esc(m[1])}</dd>`).join('');
+const inv=[['23','Tables (8 Part A, 15 Part B)',''],['1','Scalar function (`dbo.fn_*`)','a'],['9','Views (`dbo.vw_*`)','v'],['6','Stored procedures (`dbo.usp_*`)',''],['13','DML triggers (`dbo.trg_*`)','a']];
+$('#inv').innerHTML=inv.map(i=>`<div class="card stat ${i[2]}"><div class="n">${i[0]}</div><div class="l">${fm(i[1])}</div></div>`).join('');
+
+const rels=[['Users','Clients','creates','1:N'],['Users','PreBookings','creates','1:N'],['Users','PostBookings','approves / confirms payment','1:N'],['Users','PostBookingTasks','assigned to','1:N'],['Users','DestinationHolidays','adds (admin)','1:N'],['Clients','PreBookings','requests','1:N'],['Clients','JourneyReceivers','receives (ClientPickup)','1:N'],['Breeds','BreedVaccines','requires','1:N'],['Vaccines','BreedVaccines','mapped to','1:N'],['Breeds','Pets','classifies (composite FK)','1:N'],['PreBookings','Pets','includes','1:N+'],['Pets','PetVaccinations','tracks','1:N'],['Vaccines','PetVaccinations','administered','1:N'],['PreBookings','PostBookings','promotes (Export only)','1:0..1'],['PostBookings','PostBookingTasks','queues work','1:N'],['PostBookings','ExportJourneys','plans travel','1:N'],['PostBookings','MoccaeVisits','schedules clearance','1:N'],['ExportJourneys','JourneyPets','manifests','1:N'],['Pets','JourneyPets','travels on','1:N'],['ExportJourneys','FlightLegs','air segments','1:N'],['FlightLegs','FlightLegStatusEvents','status history','1:N'],['ExportJourneys','JourneyReceivers','destination handover','1:0..1'],['DestinationAgents','JourneyReceivers','handles (AgentPickup)','1:N'],['ExportJourneys','FlightDayCheckIns','departure check-in','1:0..1'],['FlightDayCheckIns','AirportTransfers','ground dispatch','1:N'],['AirportTransfers','AirportTransferPets','carries','1:N'],['JourneyPets','AirportTransferPets','assigned to transfer','1:N'],['ExportJourneys','LandTransportDetails','road travel details','1:0..1'],['MoccaeVisits','MoccaeVisitPets','inspects','1:N'],['Pets','MoccaeVisitPets','evaluated','1:N']];
+$('#rel').innerHTML=rels.map(r=>`<div data-s><span class="c">${r[3]}</span><b>${r[0]}</b> → <b>${r[1]}</b><br><span style="color:var(--mute)">${r[2]}</span></div>`).join('');
+
+// tables: [name, description, columns[[col,type,null,default,constraints,desc]]]  (CreatedAt added automatically unless noCA)
+const U='UTC record creation timestamp.',I='IDENTITY(1,1)';
+const A=[
+['Users','Internal staff, PROs, supervisors and system administrators.',[
+['UserId','INT','NO',I,'PK_Users','Surrogate primary key.'],['FullName','NVARCHAR(150)','NO','','','Display name of the staff member.'],['Email','NVARCHAR(254)','NO','','UQ_Users_Email','Unique login email.'],['PasswordHash','NVARCHAR(255)','NO','','','bcrypt/Argon2 hash. Never store plaintext.'],['Department','NVARCHAR(100)','YES','','','Operational department (null for system-wide admins).'],['Role','NVARCHAR(50)','NO','','','`Admin`, `SuperAdmin`, `Supervisor`, `PRO`, `Staff`.']]],
+['Clients','Pet owners and relocating clients.',[
+['ClientId','INT','NO',I,'PK_Clients','Surrogate primary key.'],['ClientName','NVARCHAR(150)','NO','','','Full name.'],['ClientAddress','NVARCHAR(500)','NO','','','Residential or billing address.'],['ClientPhoneNumber','NVARCHAR(30)','NO','','CK_Clients_PhoneCountryCode','International number; must match `+[0-9]%`.'],['ClientEmail','NVARCHAR(254)','NO','','','Primary contact email.'],['CreatedByUserId','INT','NO','','FK_Clients_CreatedBy → Users(UserId)','User who registered the client.']]],
+['Breeds','Master catalog of pet types and breeds.',[
+['BreedId','INT','NO',I,'PK_Breeds, UQ_Breeds_BreedId_PetType','Surrogate key; part of the composite key used by the `Pets` foreign key.'],['PetType','NVARCHAR(50)','NO','','UQ_Breeds_PetType_BreedName, UQ_Breeds_BreedId_PetType','Species, e.g. `Dog`, `Cat`.'],['BreedName','NVARCHAR(100)','NO','','UQ_Breeds_PetType_BreedName','Breed name, unique per `PetType`.']]],
+['Vaccines','Master catalog of vaccines required for relocation.',[
+['VaccineId','INT','NO',I,'PK_Vaccines','Surrogate primary key.'],['VaccineName','NVARCHAR(150)','NO','','UQ_Vaccines_VaccineName','Unique name, e.g. `Rabies`, `DHPPiL`.']]],
+['BreedVaccines','Default required vaccines per breed. Seeds `PetVaccinations` when `usp_CreatePreBooking` registers a pet.',[
+['BreedVaccineId','INT','NO',I,'PK_BreedVaccines','Surrogate primary key.'],['BreedId','INT','NO','','FK_BreedVaccines_Breeds, UQ_BreedVaccines_Breed_Vaccine','Target breed.'],['VaccineId','INT','NO','','FK_BreedVaccines_Vaccines, UQ_BreedVaccines_Breed_Vaccine','Required vaccine.']]],
+['PreBookings','Initial relocation requests (`Import` or `Export`).',[
+['PreBookingId','INT','NO',I,'PK_PreBookings','Surrogate primary key.'],['ClientId','INT','NO','','FK_PreBookings_Clients','Requesting client.'],['CreatedByUserId','INT','NO','','FK_PreBookings_CreatedBy','Intake staff member.'],['NumberOfPets','INT','NO','','CK_PreBookings_NumberOfPets (>= 1)','Declared pet count (validated against submitted pets in the API).'],['MovementDirection','VARCHAR(10)','NO','','CK_PreBookings_Direction','`Import` or `Export`. Locked once journeys exist.'],['TravelMode','VARCHAR(25)','NO','','CK_PreBookings_TravelMode','`InCabin`, `ExcessBaggage`, `ManifestCargo`, `PrivateJet`, `LandTransport`. Locked once journeys exist.'],['TravelPreferences','NVARCHAR(1000)','YES','','','Free-text client preferences and notes.']]],
+['Pets','Individual pets on a pre-booking.',[
+['PetId','INT','NO',I,'PK_Pets','Surrogate primary key.'],['PreBookingId','INT','NO','','FK_Pets_PreBookings','Parent pre-booking.'],['PetType','NVARCHAR(50)','NO','','FK_Pets_Breeds (BreedId, PetType)','Species, e.g. `Dog`, `Cat`.'],['BreedId','INT','YES','','FK_Pets_Breeds (BreedId, PetType)','Optional breed; the composite FK guarantees it matches `PetType`.']]],
+['PetVaccinations','Vaccination compliance status per pet.',[
+['PetVaccinationId','INT','NO',I,'PK_PetVaccinations','Surrogate primary key.'],['PetId','INT','NO','','FK_PetVaccinations_Pets, UQ_PetVaccinations_Pet_Vaccine','Target pet.'],['VaccineId','INT','NO','','FK_PetVaccinations_Vaccines, UQ_PetVaccinations_Pet_Vaccine','Target vaccine.'],['Status','NVARCHAR(20)','NO',"'Unconfirmed'",'DF_PetVaccinations_Status, CK_PetVaccinations_Status','`Unconfirmed`, `Pending`, `Completed`.']]]];
+const B=[
+['PostBookings','Active export cases, promoted 1:1 from `Export` pre-bookings.',[
+['PostBookingId','INT','NO',I,'PK_PostBookings','Surrogate key; shown as `SP-XXXX` via `dbo.fn_CaseReference`.'],['PreBookingId','INT','NO','','UQ_PostBookings_PreBookingId, FK_PostBookings_PreBookings','1:1 link to `PreBookings` (must be `Export`).'],['WorkflowStatus','VARCHAR(30)','NO',"'PendingReview'",'DF_PostBookings_Status, CK_PostBookings_Status','`PendingReview`, `AwaitingDownPayment`, `OperationsActive`.'],['ApprovedByUserId','INT','YES','','FK_PostBookings_ApprovedBy, CK_PostBookings_Approval','Required with `ApprovedAt` once status leaves `PendingReview`.'],['ApprovedAt','DATETIMEOFFSET(0)','YES','','CK_PostBookings_Approval','Intake approval time.'],['DownPaymentConfirmedByUserId','INT','YES','','FK_PostBookings_DownPaymentBy, CK_PostBookings_DownPayment','Accounts user; required with `DownPaymentConfirmedAt` only when `OperationsActive`.'],['DownPaymentConfirmedAt','DATETIMEOFFSET(0)','YES','','CK_PostBookings_DownPayment','Down-payment confirmation time.']]],
+['PostBookingTasks','Work queue for internal teams and field PROs.',[
+['TaskId','INT','NO',I,'PK_PostBookingTasks','Surrogate primary key.'],['PostBookingId','INT','NO','','FK_PostBookingTasks_PostBookings','Parent export case.'],['TaskType','NVARCHAR(60)','NO','','','e.g. `Intake review`, `Payment confirmation`, `MOCCAE pickup`, `Cargo check-in`.'],['AssignedTeam','VARCHAR(30)','NO','','CK_PostBookingTasks_Team','`PostBooking`, `Accounts`, `InformationGathering`, `GroundLogistics`.'],['AssignedToUserId','INT','YES','','FK_PostBookingTasks_AssignedTo, CK_PostBookingTasks_QueueEmpty, CK_PostBookingTasks_NeedsAssignee','`NULL` when `Queued`; required for every other status.'],['AssignedAt','DATETIMEOFFSET(0)','YES','','CK_PostBookingTasks_AssignedAt','Required whenever `AssignedToUserId` is set.'],['StartedAt','DATETIMEOFFSET(0)','YES','','CK_PostBookingTasks_TimeOrder','Task start time.'],['CompletedAt','DATETIMEOFFSET(0)','YES','','CK_PostBookingTasks_Completed, CK_PostBookingTasks_TimeOrder','Required when `Completed`; must be ≥ `StartedAt`.'],['TaskStatus','VARCHAR(20)','NO',"'Queued'",'DF_PostBookingTasks_Status, CK_PostBookingTasks_Status','`Queued`, `Assigned`, `InProgress`, `Completed`, `Reassigned`.']]],
+['ExportJourneys','Routing, travel-mode specifics and planned schedule for an export case.',[
+['JourneyId','INT','NO',I,'PK_ExportJourneys','Surrogate primary key.'],['PostBookingId','INT','NO','','FK_ExportJourneys_PostBookings','Parent export case.'],['PlannedTravelMonth','TINYINT','YES','','CK_ExportJourneys_MonthYear (1..12)','Planned month, used for "Date TBD" planning. Saved with the year.'],['PlannedTravelYear','SMALLINT','YES','','CK_ExportJourneys_MonthYear (2000..2100)','Planned year.'],['OriginAirportCode','CHAR(3)','YES','','CK_ExportJourneys_Origin, trg_ExportJourneys_ModeRules','UAE departure: `DXB`, `AUH`, `DWC`, or `SHJ` (not for `PrivateJet`). `NULL` for `LandTransport`.'],['FinalDestinationAirportCode','CHAR(3)','YES','','CK_ExportJourneys_FinalDest','Destination IATA code (`NULL` for `LandTransport`).'],['DestinationCountryCode','CHAR(2)','YES','','CK_ExportJourneys_Country','ISO-2 destination country, used for holiday lookups.'],['DestinationCity','NVARCHAR(100)','YES','','','Destination city.'],['DestinationTimeZone','NVARCHAR(100)','YES','','','Windows time zone name for `AT TIME ZONE`.'],['PassengerTicketNumber','NVARCHAR(50)','YES','','trg_ExportJourneys_ModeRules','Only for `InCabin` and `ExcessBaggage`.'],['AirWaybillNumber','NVARCHAR(50)','YES','','trg_ExportJourneys_ModeRules','Only for `ManifestCargo` and `PrivateJet`.'],['CargoFlightType','VARCHAR(20)','YES','','CK_ExportJourneys_CargoType, trg_ExportJourneys_ModeRules','`Commercial` or `NonCommercial`; only for `ManifestCargo`.'],['LandVehicleType','NVARCHAR(50)','YES','','trg_ExportJourneys_ModeRules','e.g. `Car`, `Van`; only for `LandTransport`.']]],
+['JourneyPets','Maps pets from the booking onto a journey.',[
+['JourneyPetId','INT','NO',I,'PK_JourneyPets','Surrogate primary key.'],['JourneyId','INT','NO','','FK_JourneyPets_Journeys, UQ_JourneyPets_Journey_Pet','Target journey.'],['PetId','INT','NO','','FK_JourneyPets_Pets, UQ_JourneyPets_Journey_Pet','Pet; must share the journey’s `PreBookingId`.']]],
+['FlightLegs','Sequential flight segments for air journeys.',[
+['FlightLegId','INT','NO',I,'PK_FlightLegs','Surrogate primary key.'],['JourneyId','INT','NO','','FK_FlightLegs_Journeys, UQ_FlightLegs_Journey_Leg','Parent air journey (blocked for `LandTransport`).'],['LegNumber','SMALLINT','NO','','UQ_FlightLegs_Journey_Leg, CK_FlightLegs_LegNumber (>= 1)','1-based sequence number.'],['CarrierName','NVARCHAR(100)','YES','','','Airline, e.g. `Emirates`.'],['FlightNumber','NVARCHAR(30)','YES','','','e.g. `EK001`.'],['DepartureAirportCode','CHAR(3)','NO','','CK_FlightLegs_DepCode, CK_FlightLegs_DifferentAirports','Leg 1 must be a UAE airport matching `OriginAirportCode`.'],['ArrivalAirportCode','CHAR(3)','NO','','CK_FlightLegs_ArrCode, CK_FlightLegs_DifferentAirports','Must differ from the departure code.'],['ScheduledDepartureAt','DATETIMEOFFSET(0)','YES','','CK_FlightLegs_TimeOrder','Scheduled departure with local offset.'],['ScheduledArrivalAt','DATETIMEOFFSET(0)','YES','','CK_FlightLegs_TimeOrder','Must be after the scheduled departure.']]],
+['FlightLegStatusEvents','Append-only log of flight status updates.',[
+['FlightLegStatusEventId','INT','NO',I,'PK_FlightLegStatusEvents','Surrogate primary key.'],['FlightLegId','INT','NO','','FK_FlightLegStatusEvents_Legs','Target flight leg.'],['FlightStatus','VARCHAR(30)','NO','','','`Scheduled`, `Delayed`, `Departed`, `Arrived`, `Cancelled`.'],['StatusAt','DATETIMEOFFSET(0)','NO','','','Effective time of the event.'],['Source','VARCHAR(20)','NO','','CK_FlightLegStatusEvents_Source','`Operator` or `TrackingProvider`.'],['RecordedByUserId','INT','YES','','FK_FlightLegStatusEvents_Users, CK_FlightLegStatusEvents_Manual','Required when `Source = Operator`.']]],
+['DestinationAgents','Partner receiving and customs agents at destination airports.',[
+['AgentId','INT','NO',I,'PK_DestinationAgents','Surrogate primary key.'],['AgentName','NVARCHAR(150)','NO','','','Contact person.'],['CompanyName','NVARCHAR(150)','YES','','','Partner agency.'],['PhoneNumber','NVARCHAR(30)','YES','','trg_JourneyReceivers_Rules','Phone or email must exist before assignment.'],['Email','NVARCHAR(254)','YES','','trg_JourneyReceivers_Rules','Contact email.']]],
+['JourneyReceivers','Destination pickup and handover arrangement (1:1 per journey).',[
+['JourneyReceiverId','INT','NO',I,'PK_JourneyReceivers','Surrogate primary key.'],['JourneyId','INT','NO','','UQ_JourneyReceivers_JourneyId, FK_JourneyReceivers_Journeys','1:1 link to `ExportJourneys`.'],['PickupChoice','VARCHAR(20)','NO','','CK_JourneyReceivers_Choice, CK_JourneyReceivers_ChoiceFields','`ClientPickup` or `AgentPickup`.'],['ReceiverClientId','INT','YES','','FK_JourneyReceivers_Clients, CK_JourneyReceivers_ChoiceFields','Required for `ClientPickup` (must equal the booking client); `NULL` for `AgentPickup`.'],['AgentId','INT','YES','','FK_JourneyReceivers_Agents, CK_JourneyReceivers_ChoiceFields','Destination agent (`NULL` for `ClientPickup`).'],['AgentPickupStatus','VARCHAR(20)','YES','','CK_JourneyReceivers_AgentStatus','`Pending`, `Confirmed`, `Unavailable`. Required when `AgentId` is set.'],['PickupResponseForArrivalAt','DATETIMEOFFSET(0)','YES','','','Arrival time the agent confirmed against.'],['AgentRespondedAt','DATETIMEOFFSET(0)','YES','','CK_JourneyReceivers_Recorder','When the agent responded (needs a recorder).'],['AgentResponseRecordedByUserId','INT','YES','','FK_JourneyReceivers_RecordedBy','Staff member who logged the response.'],['DepartureContactStatus','VARCHAR(20)','YES','','CK_JourneyReceivers_DepartureContact','`Pending`, `Confirmed`, `Unavailable`.'],['AgentNotifiedOfDepartureAt','DATETIMEOFFSET(0)','YES','','','When the agent was told of departure.'],['AvailabilityNotes','NVARCHAR(500)','YES','','','Notes on receiver availability.']]],
+['MoccaeVisits','UAE Ministry of Climate Change and Environment (MOCCAE) vet inspection appointments.',[
+['MoccaeVisitId','INT','NO',I,'PK_MoccaeVisits','Surrogate primary key.'],['PostBookingId','INT','NO','','FK_MoccaeVisits_PostBookings','Parent export case.'],['TaskId','INT','YES','','FK_MoccaeVisits_Tasks, CK_MoccaeVisits_PickupNeedsPro','Linked PRO task (same case); required before `ActualPetPickupAt`.'],['VisitArrangement','VARCHAR(25)','NO','','CK_MoccaeVisits_Arrangement','`SandyPawsTaxi` or `ClientOfficeVisit`.'],['ClientConfirmationStatus','VARCHAR(20)','NO',"'Pending'",'DF_MoccaeVisits_Confirm, CK_MoccaeVisits_Confirm','`Pending`, `Confirmed`, `Declined`.'],['ScheduledAt','DATETIMEOFFSET(0)','YES','','','Appointment time.'],['PickupAddress','NVARCHAR(500)','YES','','','Pet pickup address (`SandyPawsTaxi`).'],['ReturnAddress','NVARCHAR(500)','YES','','','Pet return address (`SandyPawsTaxi`).'],['ActualPetPickupAt','DATETIMEOFFSET(0)','YES','','CK_MoccaeVisits_OfficeFields, CK_MoccaeVisits_TaxiOrder','Taxi pickup time (`NULL` for `ClientOfficeVisit`).'],['ActualPetReturnedAt','DATETIMEOFFSET(0)','YES','','CK_MoccaeVisits_OfficeFields, CK_MoccaeVisits_TaxiOrder','Taxi return time, ≥ pickup.'],['ClientArrivedAt','DATETIMEOFFSET(0)','YES','','CK_MoccaeVisits_TaxiFields, CK_MoccaeVisits_OfficeOrder','Client arrival (`NULL` for `SandyPawsTaxi`).'],['ClientExitedAt','DATETIMEOFFSET(0)','YES','','CK_MoccaeVisits_TaxiFields, CK_MoccaeVisits_OfficeOrder','Client exit, ≥ arrival.']]],
+['MoccaeVisitPets','Per-pet inspection results and approval decisions.',[
+['MoccaeVisitPetId','INT','NO',I,'PK_MoccaeVisitPets','Surrogate primary key.'],['MoccaeVisitId','INT','NO','','FK_MoccaeVisitPets_Visits, UQ_MoccaeVisitPets_Visit_Pet','Parent visit.'],['PetId','INT','NO','','FK_MoccaeVisitPets_Pets, UQ_MoccaeVisitPets_Visit_Pet','Inspected pet; must belong to the same case.'],['InspectionCompletedAt','DATETIMEOFFSET(0)','YES','','','When the inspection concluded.'],['ApprovalStatus','VARCHAR(20)','NO',"'Pending'",'DF_MoccaeVisitPets_Status, CK_MoccaeVisitPets_Status','`Pending`, `Approved`, `NotApproved`.'],['DecisionAt','DATETIMEOFFSET(0)','YES','','CK_MoccaeVisitPets_Decision','`NULL` when `Pending`; required for `Approved` or `NotApproved`.'],['Notes','NVARCHAR(500)','YES','','','Inspector remarks.']]],
+['FlightDayCheckIns','Flight-day coordination and client preferences (1:1 per air journey).',[
+['FlightDayCheckInId','INT','NO',I,'PK_FlightDayCheckIns','Surrogate primary key.'],['JourneyId','INT','NO','','UQ_FlightDayCheckIns_JourneyId, FK_FlightDayCheckIns_Journeys','1:1 link to an air journey (blocked for `LandTransport`).'],['ClientConfirmationStatus','VARCHAR(20)','NO',"'Pending'",'DF_FlightDayCheckIns_Confirm, CK_FlightDayCheckIns_Confirm','`Pending`, `Confirmed`, `Declined`.'],['ClientConfirmedAt','DATETIMEOFFSET(0)','YES','','CK_FlightDayCheckIns_ConfirmedAt','Required when `Confirmed`.'],['AirportAssistanceRequired','BIT','YES','','trg_FlightDayCheckIns_ModeRules','`NULL` unanswered, `0` no, `1` yes. Only `InCabin`, `ExcessBaggage`, `PrivateJet`.'],['TaxiRequired','BIT','YES','','trg_FlightDayCheckIns_ModeRules','Passenger taxi flag; same modes as above.'],['CargoCheckInChoice','VARCHAR(25)','YES','','CK_FlightDayCheckIns_CargoChoice, trg_FlightDayCheckIns_ModeRules','`SandyPawsPickup` or `ClientSelfCheckIn` (`ManifestCargo` only).']]],
+['AirportTransfers','Ground dispatch to the UAE departure airport (passenger taxi or cargo pet pickup).',[
+['AirportTransferId','INT','NO',I,'PK_AirportTransfers','Surrogate primary key.'],['FlightDayCheckInId','INT','NO','','FK_AirportTransfers_CheckIns','Parent check-in.'],['TransferType','VARCHAR(25)','NO','','CK_AirportTransfers_Type, trg_AirportTransfers_Rules','`PassengerTaxi` (cabin, excess, private jet) or `CargoPetPickup` (manifest cargo).'],['TaskId','INT','YES','','FK_AirportTransfers_Tasks, trg_AirportTransfers_Rules','Linked PRO task (same case).'],['ScheduledPickupAt','DATETIMEOFFSET(0)','YES','','','Confirmed pickup time.'],['PickupAddress','NVARCHAR(500)','NO','','','Pickup address in the UAE.'],['DropOffAirportCode','CHAR(3)','NO','','CK_AirportTransfers_Airport, trg_AirportTransfers_Rules','Must match the journey’s UAE departure airport.'],['DropOffTerminal','NVARCHAR(100)','YES','','','Terminal or cargo village building.'],['TravellerCount','SMALLINT','YES','','CK_AirportTransfers_Counts (>= 0)','Accompanying passengers.'],['LuggageCount','SMALLINT','YES','','CK_AirportTransfers_Counts (>= 0)','Luggage pieces.']]],
+['AirportTransferPets','Assigns journey pets and crate sizes to a transfer.',[
+['AirportTransferPetId','INT','NO',I,'PK_AirportTransferPets','Surrogate primary key.'],['AirportTransferId','INT','NO','','FK_AirportTransferPets_Transfers, UQ_AirportTransferPets_Transfer_Pet','Target transfer.'],['JourneyPetId','INT','NO','','FK_AirportTransferPets_JourneyPets, UQ_AirportTransferPets_Transfer_Pet','Pet on the same journey.'],['TravelCrateSize','NVARCHAR(100)','YES','','','IATA crate size, e.g. `700 Series Giant`.']]],
+['LandTransportDetails','Origin, destination and schedule for road relocations (1:1 per `LandTransport` journey).',[
+['LandTransportDetailId','INT','NO',I,'PK_LandTransportDetails','Surrogate primary key.'],['JourneyId','INT','NO','','UQ_LandTransportDetails_JourneyId, FK_LandTransportDetails_Journeys','1:1 link to a `LandTransport` journey.'],['DepartureLocation','NVARCHAR(500)','YES','','','Departure address or city.'],['ArrivalLocation','NVARCHAR(500)','YES','','','Destination address or city.'],['ScheduledDepartureAt','DATETIMEOFFSET(0)','YES','','CK_LandTransportDetails_TimeOrder','Scheduled departure.'],['ScheduledArrivalAt','DATETIMEOFFSET(0)','YES','','CK_LandTransportDetails_TimeOrder','Scheduled arrival, ≥ departure.']]],
+['DestinationHolidays','Destination public holidays that alert staff when scheduling flights and clearance.',[
+['DestinationHolidayId','INT','NO',I,'PK_DestinationHolidays','Surrogate primary key.'],['CountryCode','CHAR(2)','NO','','CK_DestinationHolidays_Country, UQ_DestinationHolidays_Entry','ISO-2 uppercase country code.'],['RegionOrCity','NVARCHAR(100)','YES','','UQ_DestinationHolidays_Entry','Optional state or city (`NULL` = nationwide).'],['LocalDate','DATE','NO','','UQ_DestinationHolidays_Entry','Holiday date.'],['HolidayName','NVARCHAR(150)','NO','','UQ_DestinationHolidays_Entry','Official name.'],['CreatedByUserId','INT','NO','','FK_DestinationHolidays_CreatedBy','Must be `Admin`, `SuperAdmin` or `Super Admin`.']]]];
+
+function cons(s){return s?`<div class="cons">${s.split(/,\s*(?![^(]*\))/).map(c=>`<code>${esc(c)}</code>`).join('')}</div>`:'<span class="nn">—</span>'}
+function tbl([n,d,cols]){
+ cols=cols.concat([['CreatedAt','DATETIME2(3)','NO','SYSUTCDATETIME()','DF_'+n+'_CreatedAt',U]]);
+ const rows=cols.map(c=>`<tr><td><code>${c[0]}</code></td><td><code>${esc(c[1])}</code></td><td class="nn">${c[2]}</td><td>${c[3]?`<code>${esc(c[3])}</code>`:'<span class="nn">—</span>'}</td><td>${cons(c[4])}</td><td>${fm(c[5])}</td></tr>`).join('');
+ return `<details class="t" data-s><summary><span class="tn">dbo.${n}</span><span class="tag g">${cols.length} columns</span><span class="sd">${fm(d)}</span></summary><div class="tbody"><div class="sc"><table><thead><tr><th>Column</th><th>Type</th><th>Null</th><th>Default</th><th>Keys &amp; constraints</th><th>Description</th></tr></thead><tbody>${rows}</tbody></table></div></div></details>`}
+$('#A').innerHTML=A.map(tbl).join('');$('#B').innerHTML=B.map(tbl).join('');
+
+const views=[['vw_JourneyContext','Internal helper joining journeys to their post-booking, pre-booking and client.','JourneyId PostBookingId PreBookingId ClientId TravelMode MovementDirection OriginAirportCode FinalDestinationAirportCode'],['vw_JourneySchedule','Combines air and land schedules: first departure, last arrival, route ends and leg count.','JourneyId DepartureAt ArrivalAt RouteFrom RouteTo LegCount PlannedTravelMonth PlannedTravelYear DestinationTimeZone'],['vw_LatestFlightLegStatus','Latest status event per flight leg (`StatusAt DESC, FlightLegStatusEventId DESC`).','FlightLegId JourneyId LegNumber FlightNumber LatestStatus LatestStatusAt LatestSource'],['vw_CaseOverview','One summary row per case: client, pet count, workflow status and primary journey.','PostBookingId CaseRef WorkflowStatus ClientName TravelMode PetCount RouteFrom RouteTo DepartureAt'],['vw_PreBookingPipeline','All pre-bookings with vaccine readiness and whether they were handed to Post-Booking.','PreBookingId ClientName DeclaredPets SubmittedPets VaccinesOutstanding PipelineStage'],['vw_PostBookingPipeline','Operations board: each case with its oldest open task and owner.','PostBookingId CaseRef WorkflowStatus ClientName RouteFrom RouteTo OpenTaskType OwnerTeam AssignedTo'],['vw_DashboardMetrics','Top-level KPI counts for dashboard tiles.','PendingIntakeReview AwaitingDownPayment ActiveExports'],['vw_NeedsAttention','Exception queue combining 6 blockers with `UNION ALL`: `CargoPickupUnassigned`, `MoccaeApprovalPending`, `FlightDelayed` / `ConnectingFlightDelayed`, `AgentPickupUnconfirmed`, `DownPaymentPending`, `NewIntakeSubmitted`.','PostBookingId CaseRef Route IssueCode Issue DetailAt NextAction OwnerTeam'],['vw_TodayAndUpcoming','Chronological feed of MOCCAE visits, cargo/taxi pickups, departures and arrivals, keeping the original `DATETIMEOFFSET`.','PostBookingId CaseRef EventType EventAt Detail'],['vw_MonthPlannedDateTbd','Future cases with a planned month/year but no scheduled departure date.','PostBookingId CaseRef PetCount TravelMode Route TravelMonthLabel WorkflowStatus'],['vw_JourneyRouteChecks','Data-quality audit: Leg 1 vs origin, last leg vs destination, connecting airports contiguous. Results: `OK`, `NoLegs`, `FirstDepartureMismatch`, `LastArrivalMismatch`, `ConnectionAirportMismatch`.','JourneyId CaseRef RouteCheck']];
+$('#V').innerHTML=views.map(v=>`<div class="card vcard" data-s><h3>dbo.${v[0]}</h3><p>${fm(v[1])}</p><div class="cols">${v[2].split(' ').map(c=>`<code>${c}</code>`).join('')}</div></div>`).join('');
+
+const procs=[['usp_CreatePreBooking','Creates a pre-booking, inserts pets from JSON, seeds `PetVaccinations` from `BreedVaccines`, and for `Export` also creates the `PendingReview` post-booking with an `Intake review` task for the `PostBooking` team.',['`@ClientId INT`','`@CreatedByUserId INT`','`@MovementDirection VARCHAR(10)` (`Import` | `Export`)','`@TravelMode VARCHAR(25)`','`@TravelPreferences NVARCHAR(1000) = NULL`','`@PetsJson NVARCHAR(MAX)` e.g. `[{"petType":"dog","breedId":1},{"petType":"cat","breedId":null}]`'],'Single row: `PreBookingId`, `PostBookingId`, `CaseRef`.','50100 — fewer than 1 pet in `@PetsJson`.'],
+['usp_ApproveIntake','Moves a case from `PendingReview` to `AwaitingDownPayment`, records the approver, completes the `Intake review` task and queues a `Payment confirmation` task for `Accounts`.',['`@PostBookingId INT`','`@ApprovedByUserId INT`'],'','50101 — case missing or not in `PendingReview`.'],
+['usp_ConfirmDownPayment','Moves a case from `AwaitingDownPayment` to `OperationsActive`, records the Accounts confirmation and completes the `Payment confirmation` task.',['`@PostBookingId INT`','`@ConfirmedByUserId INT`'],'','50102 — case missing or not in `AwaitingDownPayment`.'],
+['usp_AssignTask','Assigns a `Queued` or `Assigned` task to a user (e.g. a field PRO) and sets `TaskStatus = Assigned`.',['`@TaskId INT`','`@AssignedToUserId INT`'],'','50103 — task missing or already `InProgress` / `Completed`.'],
+['usp_AddFlightLegStatus','Appends a status event to `dbo.FlightLegStatusEvents`.',['`@FlightLegId INT`','`@FlightStatus VARCHAR(30)`','`@StatusAt DATETIMEOFFSET(0)`','`@Source VARCHAR(20)`','`@RecordedByUserId INT = NULL`'],'',''],
+['usp_GetDashboard','One round trip for the CRM dashboard. `@AsOf` replays any point in time.',['`@AsOf DATETIMEOFFSET(0) = NULL` (defaults to now)','`@UpcomingDays INT = 7`'],'4 result sets: (1) KPI tiles: `PendingIntakeReview`, `AwaitingDownPayment`, `ActiveExports`, `DeparturesNextDays`. (2) Needs attention: all of `vw_NeedsAttention` by `DetailAt, CaseRef`. (3) Today & upcoming: `vw_TodayAndUpcoming` within `[@AsOf date, +@UpcomingDays)` with `LocalTime` and `UtcOffset`. (4) Month planned, date TBD: all of `vw_MonthPlannedDateTbd`.','']];
+$('#P').innerHTML=procs.map(p=>`<div class="card pcard" data-s><h3>dbo.${p[0]}</h3><p>${fm(p[1])}</p><dl><dt>Parameters</dt><dd><ul>${p[2].map(x=>`<li>${fm(x)}</li>`).join('')}</ul></dd>${p[3]?`<dt>Returns</dt><dd>${fm(p[3])}</dd>`:''}${p[4]?`<dt>Errors</dt><dd><span class="tag a">${fm(p[4])}</span></dd>`:''}</dl></div>`).join('');
+
+const errs=[[50001,'trg_PostBookings_ExportOnly','PostBookings','Only pre-bookings with `MovementDirection = Export` can enter Post-Booking.'],[50002,'trg_PreBookings_LockAfterJourney','PreBookings','`TravelMode` and `MovementDirection` cannot change once an `ExportJourney` exists.'],[50003,'trg_ExportJourneys_ModeRules','ExportJourneys','`PassengerTicketNumber` → `InCabin`/`ExcessBaggage`; `AirWaybillNumber` → `ManifestCargo`/`PrivateJet`; `CargoFlightType` → `ManifestCargo`; `LandVehicleType` (and `NULL` airports) → `LandTransport`.'],[50004,'trg_ExportJourneys_ModeRules','ExportJourneys','`OriginAirportCode` must be `DXB`, `AUH`, `DWC` or `SHJ` (`SHJ` not allowed for `PrivateJet`).'],[50005,'trg_JourneyPets_PetBelongsToBooking','JourneyPets','A pet can only join a journey of its own `PreBookingId`.'],[50006,'trg_FlightLegs_Rules','FlightLegs','No flight legs on `LandTransport` journeys.'],[50007,'trg_FlightLegs_Rules','FlightLegs','`LegNumber = 1` must depart a valid UAE airport and match `OriginAirportCode` (if set).'],[50008,'trg_JourneyReceivers_Rules','JourneyReceivers','A `DestinationAgent` needs a `PhoneNumber` or `Email` before assignment.'],[50009,'trg_JourneyReceivers_Rules','JourneyReceivers','For `ClientPickup`, `ReceiverClientId` must equal the booking’s `ClientId`.'],[50010,'trg_MoccaeVisits_TaskSameCase','MoccaeVisits','Linked `TaskId` must belong to the same `PostBookingId`.'],[50011,'trg_MoccaeVisitPets_PetBelongsToCase','MoccaeVisitPets','Inspected `PetId` must belong to the visit’s `PreBookingId`.'],[50012,'trg_FlightDayCheckIns_ModeRules','FlightDayCheckIns','Blocked for `LandTransport`. `AirportAssistanceRequired`/`TaxiRequired` → `InCabin`/`ExcessBaggage`/`PrivateJet`; `CargoCheckInChoice` → `ManifestCargo`.'],[50013,'trg_AirportTransfers_Rules','AirportTransfers','`CargoPetPickup` → `ManifestCargo`; `PassengerTaxi` → `InCabin`/`ExcessBaggage`/`PrivateJet`.'],[50014,'trg_AirportTransfers_Rules','AirportTransfers','`DropOffAirportCode` must match the journey’s UAE departure airport.'],[50015,'trg_AirportTransfers_Rules','AirportTransfers','Linked `TaskId` must belong to the same `PostBookingId`.'],[50016,'trg_AirportTransferPets_PetOnJourney','AirportTransferPets','`JourneyPetId` must belong to the transfer’s `JourneyId`.'],[50017,'trg_LandTransportDetails_LandOnly','LandTransportDetails','Only for journeys with `TravelMode = LandTransport`.'],[50018,'trg_DestinationHolidays_SuperAdminOnly','DestinationHolidays','Only `Admin`, `SuperAdmin` or `Super Admin` users can insert holidays.'],[50100,'usp_CreatePreBooking','(procedure)','At least one pet is required in `@PetsJson`.'],[50101,'usp_ApproveIntake','(procedure)','Case not found or not in `PendingReview`.'],[50102,'usp_ConfirmDownPayment','(procedure)','Case not found or not in `AwaitingDownPayment`.'],[50103,'usp_AssignTask','(procedure)','Task not found or already `InProgress` / `Completed` / `Reassigned`.']];
+$('#E tbody').innerHTML=errs.map(e=>`<tr data-s data-k="${e[0]>=50100?'p':'t'}" class="${e[0]>=50100?'proc':''}"><td><span class="err-n">${e[0]}</span></td><td><code>${e[1]}</code></td><td>${e[2]==='(procedure)'?'<span class="tag v">procedure</span>':'<code>dbo.'+e[2]+'</code>'}</td><td>${fm(e[3])}</td></tr>`).join('');
+let ek='all';
+$('#chips').innerHTML=[['all','All 22'],['t','Triggers 50001–50018'],['p','Procedures 50100–50103']].map((c,i)=>`<button class="chip${i?'':' on'}" data-k="${c[0]}">${c[1]}</button>`).join('');
+$('#chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;ek=b.dataset.k;document.querySelectorAll('#chips .chip').forEach(x=>x.classList.toggle('on',x===b));filter()};
+
+// search
+function filter(){const q=$('#q').value.trim().toLowerCase();let n=0;
+ document.querySelectorAll('[data-s]').forEach(el=>{const m=!q||el.textContent.toLowerCase().includes(q);const kk=el.dataset.k&&ek!=='all'&&el.dataset.k!==ek;const show=m&&!kk;el.classList.toggle('hide',!show);if(show)n++;
+  if(el.tagName==='DETAILS'&&q&&m)el.open=true;if(el.tagName==='DETAILS'&&!q)el.open=false});
+ $('#empty').style.display=n?'none':'block'}
+$('#q').addEventListener('input',filter);
+// nav
+const nav=$('#nav');$('#menu').onclick=()=>nav.classList.toggle('open');nav.onclick=e=>{if(e.target.tagName==='A')nav.classList.remove('open')};
+const links=[...nav.querySelectorAll('a')];
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-20% 0px -70% 0px'});
+document.querySelectorAll('section').forEach(s=>io.observe(s));
+// copy
+document.querySelectorAll('.code button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.nextElementSibling.textContent);b.textContent='Copied'}catch(e){b.textContent='Select and copy'}setTimeout(()=>b.textContent='Copy',1500)});
+</script>
+</body>
+</html>
