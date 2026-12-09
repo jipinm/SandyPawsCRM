@@ -1,54 +1,39 @@
 # SandyPaws Authentication and Authorization Audit
 
-## Audit result
+**Updated:** 2026-12-08
 
-| Requirement | Status | Files / objects inspected | Fixes applied |
-|---|---|---|---|
-| Employee email/password login | Compliant | `backend/src/modules/auth/auth.routes.ts`, `Users`, `loginRateLimit.ts` | Argon2/legacy bcrypt verification, identical 401 for unknown/disabled/wrong password, rate limiting, no credential logging |
-| Signed 15-minute JWT | Compliant | `backend/src/shared/auth/accessToken.ts`, `env.ts` | HS256, `sub`, `iss`, `aud`, `iat`, 900-second `exp`, shared environment key |
-| Protected JWT authorization | Compliant | `backend/src/shared/middleware/auth.ts`, `requireRole`, payment route | Signature/issuer/audience/expiry verification and Accounts-role 403 enforcement |
-| Refresh rotation and logout | Compliant | `auth.routes.ts`, `RefreshSessions`, frontend `httpClient.js`, `App.jsx` | Persisted SHA-256 refresh-session hash, 30-day expiry, transaction rotation/revocation, HttpOnly/SameSite cookie, logout |
-| Frontend renewal | Compliant | `frontend/src/shared/httpClient.js` | Minute-13 timer, shared renewal promise, automatic retry after one renewal, access token remains memory-only |
-| HTTPS policy | Compliant | `backend/src/app.ts`, `server.ts`, `.env.example` | Production rejects plain HTTP; optional local TLS listener via HTTPS cert/key environment variables |
-| Response envelope | Compliant | `response.ts`, `errorHandler.ts`, all auth/routes | Success uses JSON object and `000`; failures use `""` for `responseData` and failure codes 101+ |
-| MariaDB/MySQL compatibility | Compliant | MariaDB 10.4.32 live database, `mysql2/promise`, migration SQL | Named parameters, standard SQL, `UTC_TIMESTAMP`, transactions, refresh-session DDL |
-| Accounts payment authorization | Compliant | `usp_ConfirmDownPayment`, confirm route, `PostBookings` | Accounts-only middleware; Operations receives 403 before procedure or SQL state change |
+**Status:** Aligned for single-process QA handover; process-local session state is intentional.
 
-## Live database additions
+## Current behavior
 
-- `Users.IsActive` is `TINYINT(1) NOT NULL DEFAULT 1`.
-- `RefreshSessions` stores no raw refresh token. It stores a SHA-256 token hash, expiry, revoked state, and replacement hash.
+- Login remains `POST /api/v1/auth/login` with `{ "email": "...", "password": "..." }`.
+- Login issues an HS256 access JWT with a unique `jti` and a 900-second expiry, plus an opaque refresh cookie.
+- The backend keeps SHA-256 digests of the latest access and refresh tokens in process memory, keyed by user ID. No access or refresh token is stored in a database table.
+- Refresh validates the current in-memory refresh token, its 30-day expiry, and the user's `IsActive` flag; it rotates both tokens and returns the same access-token fields as login.
+- Logout invalidates the current in-memory token state when given the current access token or refresh cookie, then clears the cookie.
+- `requireAuth` rejects missing/malformed Bearer headers, invalid signatures/issuer/audience, expired JWTs, stale tokens, and inactive/missing users. It runs before protected business routes and rechecks the token is still current after the active-user query.
+- The refresh cookie is `HttpOnly`, `SameSite=Strict`, scoped to `/api/v1/auth`, and `Secure` in production.
+- Refresh continues to be scheduled by the frontend two minutes before access-token expiry (about minute 13); one shared renewal promise and one retry remain in place.
 
-Migration:
+## Database migration
 
-- `database/mysql/06_mysql_auth_refresh.sql`
+- `Users.IsActive` remains part of the schema.
+- `database/mysql/06_mysql_users_active.sql` adds that column idempotently for existing installations and drops the former `RefreshSessions` table if present.
+- Runtime code has no query or dependency on `RefreshSessions`.
 
-## Live verification completed
+## Route protection
 
-- Login: passed
-- JWT refresh rotation: passed
-- Refresh `expires_in`: 900
-- Refresh response: `Cache-Control: no-store`
-- Logout revoked refresh: 401
-- Disabled employee login: 401 with the same invalid-credential envelope
-- Unknown/wrong password: identical 401 behavior
-- Operations payment attempt: 403
-- Down-payment state unchanged: 0 confirmed cases before and after
-- Production plain HTTP: 426
-- Backend tests: 15 passed
-- Frontend tests: 10 passed
+- Public: `GET /api/health`, `POST /api/v1/auth/login`.
+- Cookie-protected: `POST /api/v1/auth/refresh`.
+- Logout: `POST /api/v1/auth/logout` remains idempotent and accepts the current Bearer token and/or refresh cookie to invalidate the process-local session.
+- Protected: `/api/v1/auth/me`, `/api/v1/dashboard`, all `/api/v1/prebookings` routes, and all `/api/v1/postbookings` routes. Protected routes use `requireAuth`; down-payment confirmation additionally requires the Accounts role.
 
-## HTTPS behavior
+## Verification
 
-Development:
+- Backend build and test suite pass. API tests cover email/password login, 900-second response expiry, missing and malformed Bearer headers, invalid issuer, expired and tampered JWTs, latest-token invalidation after a second login and refresh, refresh-token replay rejection, logout invalidation, and account deactivation.
+- The lifecycle integration test uses a mocked Users query and verifies no SQL statement references a refresh-token table.
+- Live production behavior was not exercised as part of this source change. Apply the updated migration on the target database to drop an existing table.
 
-- HTTP listener is available on port 4000.
-- Set `HTTPS_KEY_PATH` and `HTTPS_CERT_PATH`, then start the backend for a local HTTPS listener.
+## Operational limitation
 
-Production:
-
-- Set `NODE_ENV=production`.
-- Terminate TLS at a reverse proxy or use the HTTPS key/cert variables.
-- Plain HTTP requests and requests without `req.secure` or `x-forwarded-proto=https` receive `426`.
-- Set `TRUST_PROXY=true` when behind a trusted reverse proxy.
-- Set `COOKIE_SECURE=true` in production.
+The in-memory token registry is process-local and is cleared by a backend restart. Users must sign in again after restart, and a deployment with multiple Node.js workers/instances must keep a user's requests on the same process. No distributed or database-backed token store is included.

@@ -1,4 +1,3 @@
-USE `SandyPawsCRM`;
 DELIMITER //
 
 CREATE TRIGGER `trg_PostBookings_ExportOnly_ins` BEFORE INSERT ON `PostBookings` FOR EACH ROW

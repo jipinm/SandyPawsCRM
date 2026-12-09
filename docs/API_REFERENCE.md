@@ -2,11 +2,11 @@
 
 ## Base URL and HTTPS
 
-- Local HTTP: `http://127.0.0.1:4000`
+- Local HTTP: `http://127.0.0.1:4000` when the backend runs with `NODE_ENV=development`.
 - Local HTTPS alternative: set `HTTPS_KEY_PATH` and `HTTPS_CERT_PATH`, then start the Node.js server.
-- Production: use `https://<production-domain>`.
+- Production: `https://galactic-darkseagreen-hamster-94.hostingersite.com`
 - Set `base_url` in the Postman Local or Production environment.
-- In `NODE_ENV=production`, plain HTTP is rejected with HTTP 426.
+- In `NODE_ENV=production`, `app.ts` rejects plain HTTP, including local HTTP, with HTTP 426. For local testing, use development mode or configure and use local HTTPS.
 - If TLS is terminated at a trusted reverse proxy, set `TRUST_PROXY=true` and ensure `x-forwarded-proto=https` is supplied.
 - Login and refresh responses use `Cache-Control: no-store`.
 
@@ -66,10 +66,12 @@ Access JWTs use HS256 and contain:
 - `sub`: employee ID
 - `iss`: `JWT_ISSUER`, default `sandypaws-crm`
 - `aud`: `JWT_AUDIENCE`, default `sandypaws-crm-api`
+- `jti`: unique random token ID
 - `iat`: issue time
 - `exp`: exactly 900 seconds after issue
 
 `JWT_SECRET` must be the same 32-byte base64 key across Node.js instances. It is never returned to clients.
+The backend keeps SHA-256 digests of the latest access token and refresh token in process memory, keyed by user ID. `requireAuth` compares each protected request with the current access-token digest and checks that the user is active.
 
 ## Refresh session cookie
 
@@ -80,7 +82,9 @@ Login and refresh set a refresh token cookie named `refresh_token`:
 - `SameSite=Strict`
 - Path: `/api/v1/auth`
 
-Only a SHA-256 hash of the refresh token is persisted in MariaDB/MySQL `RefreshSessions`. Rotation atomically revokes the old session and creates a replacement session.
+The refresh token is opaque and random. Only its SHA-256 digest is kept in process memory; no access or refresh token is stored in a database table. Refresh rotates both tokens and invalidates the previous access and refresh tokens. Logging in again for the same user replaces that user's current token state.
+
+This state is process-local: a backend restart clears sessions and requires users to sign in again. The deployment must route a user's requests to the same backend process for this in-memory state to be available.
 
 ## Authentication endpoints
 
@@ -154,21 +158,21 @@ Missing, invalid, or expired access JWT: `401`, `responseCode: "102"`, `response
 
 The browser/Postman cookie jar supplies the HttpOnly refresh cookie. The server:
 
-1. validates session existence, expiry, revocation, and active employee status;
-2. atomically revokes/replaces the refresh session;
+1. validates the current refresh token and its in-memory expiry, then checks the employee's active status;
+2. replaces the current refresh-token digest and latest access-token digest in memory;
 3. returns a new 900-second access JWT.
 
 Success returns `200`, `Cache-Control: no-store`, and the same access-token fields as login.
 
-Missing, expired, revoked, or disabled-session refresh returns `401`, `responseCode: "102"`, `responseData: ""`.
+Missing, expired, superseded, or disabled-user refresh returns `401`, `responseCode: "102"`, `responseData: ""`.
 
-Concurrent refresh requests share one frontend renewal attempt. A successful rotation invalidates the previous refresh session.
+Concurrent refresh requests share one frontend renewal attempt. A successful rotation invalidates the previous refresh token and access token. Replaying a superseded refresh token returns 401.
 
 ### Logout
 
-`POST /api/v1/auth/logout` — refresh cookie optional
+`POST /api/v1/auth/logout` — current Bearer token and/or refresh cookie optional
 
-Success `200`, with `responseData: {}`. The server revokes the refresh session and clears the cookie. Refresh after logout returns `401`.
+Success `200`, with `responseData: {}`. The server invalidates the current in-memory token state when a current access token or refresh cookie is supplied, then clears the cookie. The logged-out access token is immediately rejected; refresh after logout returns `401`.
 
 ## Role-based access control
 
@@ -185,6 +189,20 @@ Payment confirmation:
 - Operations token: `403`
 - State-changing SQL executes only after authorization succeeds.
 
+## Pre-Booking creation and Dashboard behavior
+
+`POST /api/v1/prebookings` validates the client, movement direction, travel mode, and pet/vaccine payload, then inserts the client, pre-booking, pets, breed-derived vaccine checklist, requested vaccine statuses, and any Export handover records in one MariaDB/MySQL transaction. If a database write fails, the whole request rolls back. The `usp_CreatePreBooking` procedure participates in the caller's transaction and must not issue its own `START TRANSACTION`, `COMMIT`, or `ROLLBACK`.
+
+Export requests create a linked `PostBookings` row in `PendingReview` and a queued `Intake review` task. They are included in Dashboard's intake-review counter and Needs Attention queue. Schedule and month-planning sections include the linked export only after its operational schedule/planning records exist.
+
+Import requests intentionally remain in the Pre-Booking pipeline with stage `NotHandedOver`; they do not create a Post-Booking. Dashboard sections and counters are operational Post-Booking views, so imports are not included there. Use `GET /api/v1/prebookings?stage=NotHandedOver` to view imports.
+
+The current MySQL procedure definition is in `database/mysql/04_mysql_procedures.sql`. Apply `database/mysql/07_mysql_atomic_prebooking.sql` to an existing MySQL/MariaDB database before deploying the updated API; fresh installs get the procedure from script 04. The SQL Server scripts under `backend/migrations/` and `database/` are legacy and are not part of this active MySQL setup path.
+
+### MariaDB/MySQL integration test
+
+The write/read integration tests are opt-in. Point the backend at a disposable database whose name ends in `_test`, set `RUN_MYSQL_INTEGRATION_TESTS=1`, and run `npm test` from `backend`. The suite refuses to run against any other database, uses uniquely named fixtures, verifies persisted rows and Dashboard/list responses, tests rollback after a foreign-key failure, and removes its client, booking, pet, vaccine, and breed fixtures afterward. The regular backend test command skips this suite unless explicitly enabled.
+
 ## Endpoint index
 
 | Method | Path | Auth |
@@ -193,7 +211,7 @@ Payment confirmation:
 | POST | `/api/v1/auth/login` | Public |
 | GET | `/api/v1/auth/me` | Bearer |
 | POST | `/api/v1/auth/refresh` | Refresh cookie |
-| POST | `/api/v1/auth/logout` | Refresh cookie optional |
+| POST | `/api/v1/auth/logout` | Current Bearer token or refresh cookie optional |
 | GET | `/api/v1/dashboard` | Bearer |
 | GET | `/api/v1/prebookings/catalogs` | Bearer |
 | GET | `/api/v1/prebookings` | Bearer |
@@ -209,10 +227,10 @@ Payment confirmation:
 
 ### Collection structure
 
-The verified import contains **6 top-level folders** and **36 requests**:
+The verified import contains **6 top-level folders** and **37 requests**:
 
-1. `00 - Authentication and RBAC` - 14 auth/RBAC and refresh/logout requests
-2. `00 - Setup and authentication` - health and legacy setup/login requests
+1. `00 - Authentication and RBAC` - 15 auth/RBAC and refresh/logout requests
+2. `00 - Setup and authentication` - health and setup/login verification requests
 3. `01 - Pre-Booking` - 5 Phase 1 Pre-Booking requests
 4. `02 - Intake and payment workflow` - 3 Post-Booking workflow requests
 5. `03 - Post-Booking modules` - 6 Post-Booking module requests
@@ -223,19 +241,19 @@ The endpoint index above covers Authentication, Pre-Booking, and Post-Booking Ph
 1. Import [SandyPaws-CRM.postman_collection.json](./SandyPaws-CRM.postman_collection.json).
 2. Import [SandyPaws_Local.postman_environment.json](./SandyPaws_Local.postman_environment.json) or [SandyPaws_Production.postman_environment.json](./SandyPaws_Production.postman_environment.json).
 3. Select the environment.
-4. Local: use `http://127.0.0.1:4000` or an enabled local HTTPS origin.
-5. Production: replace `base_url` with the HTTPS production origin only; do not add secrets to the collection.
-6. Set Accounts, Operations, disabled-account credentials, and `booking_id`.
+4. Local: use `http://127.0.0.1:4000` only with the backend in development mode, or configure and use local HTTPS. Production mode rejects plain HTTP with HTTP 426.
+5. Production: use `https://galactic-darkseagreen-hamster-94.hostingersite.com`; do not add secrets to the collection.
+6. Set Accounts, Operations, disabled-account credentials, and `booking_id` to a positive `PostBookingId` in `AwaitingDownPayment`. The Accounts payment request changes that case's state; use a fresh case to repeat it. The Operations request is rejected before changing the case.
 7. Enable Postman's automatic cookie jar or cookie handling.
-8. Run Authentication and RBAC folder requests in order:
+8. Run Authentication and RBAC folder requests in order. Login, health, and refresh explicitly disable collection-level Bearer auth; refresh uses the cookie jar. Protected routes use Bearer tokens.
    - Accounts login
    - Operations login
    - invalid/unknown/disabled login
    - `/me`
    - missing/invalid token
-   - refresh
+   - refresh, then `Protected Route - Stale Token After Refresh`
    - Accounts and Operations payment confirmation
    - logout
-   - refresh after logout
+   - refresh after logout, then replay the saved access token against `/me`
 
-The collection asserts `status`, `responseCode`, `responseData`, `expires_in`, `token_type`, and `Cache-Control: no-store` for authentication requests.
+The collection asserts `status`, `responseCode`, `responseData`, `expires_in`, `token_type`, and `Cache-Control: no-store` for authentication requests. It verifies the 900-second expiry value but does not wait 15 minutes to generate an expired JWT; the backend lifecycle tests cover actual expired-token rejection (see [TEST_REPORT.md](./TEST_REPORT.md)).

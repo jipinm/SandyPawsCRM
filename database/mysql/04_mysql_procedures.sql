@@ -1,6 +1,6 @@
-USE `SandyPawsCRM`;
-
 DELIMITER //
+-- The API owns the transaction covering Clients, this procedure, and vaccines.
+-- Do not start or commit a transaction here; the procedure must participate in its caller's transaction.
 CREATE PROCEDURE `usp_CreatePreBooking`(
   IN p_ClientId INT, IN p_CreatedByUserId INT, IN p_MovementDirection VARCHAR(10),
   IN p_TravelMode VARCHAR(25), IN p_TravelPreferences VARCHAR(1000), IN p_PetsJson LONGTEXT)
@@ -12,12 +12,6 @@ proc: BEGIN
   DECLARE v_PetType VARCHAR(50);
   DECLARE v_BreedId INT;
   DECLARE v_PetName VARCHAR(150);
-  DECLARE EXIT HANDLER FOR SQLEXCEPTION
-  BEGIN
-    ROLLBACK;
-    RESIGNAL;
-  END;
-
   IF p_PetsJson IS NULL OR JSON_VALID(p_PetsJson)=0 THEN
     SIGNAL SQLSTATE '45000' SET MYSQL_ERRNO=50100, MESSAGE_TEXT='Pets must be a valid JSON array.';
   END IF;
@@ -28,7 +22,6 @@ proc: BEGIN
   IF v_PetCount < 1 THEN
     SIGNAL SQLSTATE '45000' SET MYSQL_ERRNO=50100, MESSAGE_TEXT='At least one pet is required.';
   END IF;
-  START TRANSACTION;
   INSERT INTO `PreBookings` (`ClientId`,`CreatedByUserId`,`NumberOfPets`,`MovementDirection`,`TravelMode`,`TravelPreferences`)
   VALUES (p_ClientId,p_CreatedByUserId,v_PetCount,p_MovementDirection,p_TravelMode,p_TravelPreferences);
   SET v_PreBookingId=LAST_INSERT_ID();
@@ -59,7 +52,6 @@ proc: BEGIN
     INSERT INTO `PostBookingTasks` (`PostBookingId`,`TaskType`,`AssignedTeam`)
     VALUES (v_PostBookingId,'Intake review','PostBooking');
   END IF;
-  COMMIT;
   SELECT v_PreBookingId AS `PreBookingId`,v_PostBookingId AS `PostBookingId`,`fn_CaseReference`(v_PostBookingId) AS `CaseRef`;
 END//
 

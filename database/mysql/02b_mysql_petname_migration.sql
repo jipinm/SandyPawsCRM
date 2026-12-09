@@ -1,8 +1,6 @@
-USE `SandyPawsCRM`;
-
 SET @sandy_paws_has_pet_name = (
   SELECT COUNT(*) FROM information_schema.COLUMNS
-  WHERE TABLE_SCHEMA = 'SandyPawsCRM' AND TABLE_NAME = 'Pets' AND COLUMN_NAME = 'PetName'
+  WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'Pets' AND COLUMN_NAME = 'PetName'
 );
 SET @sandy_paws_add_pet_name = IF(
   @sandy_paws_has_pet_name = 0,

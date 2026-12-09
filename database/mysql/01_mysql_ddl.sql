@@ -1,12 +1,11 @@
 -- SandyPaws CRM - MySQL 8.0 converted DDL
 -- Target: MySQL 8.0, InnoDB, utf8mb4_unicode_ci
-CREATE DATABASE IF NOT EXISTS `SandyPawsCRM` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE `SandyPawsCRM`;
 
 CREATE TABLE `Users` (
   `UserId` INT NOT NULL AUTO_INCREMENT, `FullName` VARCHAR(150) NOT NULL,
   `Email` VARCHAR(254) NOT NULL, `PasswordHash` VARCHAR(255) NOT NULL,
   `Department` VARCHAR(100) NULL, `Role` VARCHAR(50) NOT NULL,
+  `IsActive` TINYINT(1) NOT NULL DEFAULT 1,
   `CreatedAt` DATETIME(3) NOT NULL DEFAULT (UTC_TIMESTAMP(3)),
   PRIMARY KEY (`UserId`), UNIQUE KEY `UQ_Users_Email` (`Email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -2,139 +2,9 @@
   "info": {
     "_postman_id": "d18a7a5a-d96b-4a2d-bf08-0c6711d2b178",
     "name": "SandyPaws CRM - API Verification",
-    "description": "SandyPaws CRM verification collection for Local and Production environments. Contains 6 top-level folders and 36 requests. Import the matching environment and set base_url. Protected requests use Bearer {{access_token}}. Refresh/logout requests use the Postman cookie jar for the HttpOnly refresh cookie.",
+    "description": "SandyPaws CRM API verification for Local and Production environments. Includes the existing auth/token lifecycle, Pre-Booking Export and Import creation, stage filters, Dashboard inclusion/exclusion, validation, and transaction rollback checks. Successful creates persist QA records; run write workflows only against an approved QA/local database. Later Export intake/payment and Post-Booking modules remain separate, optional, state-changing folders. Imports intentionally remain NotHandedOver and outside Post-Booking Dashboard counters.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
-  "variable": [
-    {
-      "key": "qaTag",
-      "value": ""
-    },
-    {
-      "key": "access_token",
-      "value": ""
-    },
-    {
-      "key": "clientName",
-      "value": ""
-    },
-    {
-      "key": "clientEmail",
-      "value": ""
-    },
-    {
-      "key": "clientPhone",
-      "value": ""
-    },
-    {
-      "key": "petName",
-      "value": ""
-    },
-    {
-      "key": "breedId",
-      "value": "null"
-    },
-    {
-      "key": "vaccineName",
-      "value": ""
-    },
-    {
-      "key": "petType",
-      "value": "dog"
-    },
-    {
-      "key": "preBookingId",
-      "value": ""
-    },
-    {
-      "key": "postBookingId",
-      "value": ""
-    },
-    {
-      "key": "caseRef",
-      "value": ""
-    },
-    {
-      "key": "clientId",
-      "value": ""
-    },
-    {
-      "key": "petId",
-      "value": ""
-    },
-    {
-      "key": "journeyId",
-      "value": ""
-    },
-    {
-      "key": "agentId",
-      "value": ""
-    },
-    {
-      "key": "flight1Depart",
-      "value": ""
-    },
-    {
-      "key": "flight1Arrive",
-      "value": ""
-    },
-    {
-      "key": "flight2Depart",
-      "value": ""
-    },
-    {
-      "key": "flight2Arrive",
-      "value": ""
-    },
-    {
-      "key": "visitAppointment",
-      "value": ""
-    },
-    {
-      "key": "checkinConfirmedAt",
-      "value": ""
-    },
-    {
-      "key": "base_url",
-      "value": ""
-    },
-    {
-      "key": "accounts_access_token",
-      "value": ""
-    },
-    {
-      "key": "operations_access_token",
-      "value": ""
-    },
-    {
-      "key": "accounts_email",
-      "value": ""
-    },
-    {
-      "key": "accounts_password",
-      "value": ""
-    },
-    {
-      "key": "operations_email",
-      "value": ""
-    },
-    {
-      "key": "operations_password",
-      "value": ""
-    },
-    {
-      "key": "disabled_email",
-      "value": ""
-    },
-    {
-      "key": "disabled_password",
-      "value": ""
-    },
-    {
-      "key": "booking_id",
-      "value": "1"
-    }
-  ],
   "auth": {
     "type": "bearer",
     "bearer": [
@@ -171,6 +41,7 @@
                   "pm.test('Login is not cached', function () {",
                   "  pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store');",
                   "});",
+                  "pm.environment.set('auth_token', envelope.responseData.access_token);",
                   "pm.environment.set('access_token', envelope.responseData.access_token);",
                   "pm.environment.set('accounts_access_token', envelope.responseData.access_token);"
                 ]
@@ -178,6 +49,9 @@
             }
           ],
           "request": {
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
             "header": [
               {
@@ -187,7 +61,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"{{accounts_email}}\",\n  \"password\": \"{{accounts_password}}\"\n}",
+              "raw": "{\n  \"email\": \"{{test_accounts_email}}\",\n  \"password\": \"{{test_accounts_password}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -217,6 +91,7 @@
                   "  pm.expect(envelope.responseData.token_type).eql('Bearer');",
                   "  pm.expect(envelope.responseData.expires_in).eql(900);",
                   "});",
+                  "pm.environment.set('auth_token', envelope.responseData.access_token);",
                   "pm.environment.set('access_token', envelope.responseData.access_token);",
                   "pm.environment.set('operations_access_token', envelope.responseData.access_token);"
                 ]
@@ -224,6 +99,9 @@
             }
           ],
           "request": {
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
             "header": [
               {
@@ -233,7 +111,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"{{operations_email}}\",\n  \"password\": \"{{operations_password}}\"\n}",
+              "raw": "{\n  \"email\": \"{{test_operations_email}}\",\n  \"password\": \"{{test_operations_password}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -241,6 +119,63 @@
               }
             },
             "url": "{{base_url}}/api/v1/auth/login"
+          },
+          "response": []
+        },
+        {
+          "name": "Login - Selected Test User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login succeeds', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  const envelope = pm.response.json();",
+                  "  const data = envelope.responseData;",
+                  "  pm.test('Standard success envelope', function () { pm.expect(envelope.status).to.eql('success'); pm.expect(envelope.responseCode).to.eql('000'); });",
+                  "  pm.test('Bearer token returned', function () { pm.expect(data.access_token).to.be.a('string').and.not.empty; pm.expect(data.token_type).to.eql('Bearer'); });",
+                  "  pm.environment.set('auth_token', data.access_token);",
+                  "  pm.environment.set('access_token', data.access_token);",
+                  "  pm.environment.set('accounts_access_token', '');",
+                  "  pm.environment.set('operations_access_token', '');",
+                  "  if (data.user.role === 'Accounts') pm.environment.set('accounts_access_token', data.access_token);",
+                  "  if (data.user.role === 'Operations') pm.environment.set('operations_access_token', data.access_token);",
+                  "  pm.collectionVariables.set('userId', String(data.user.userId));",
+                  "  pm.collectionVariables.set('userRole', data.user.role);",
+                  "} else {",
+                  "  pm.environment.set('auth_token', '');",
+                  "  pm.environment.set('access_token', '');",
+                  "  pm.environment.set('accounts_access_token', '');",
+                  "  pm.environment.set('operations_access_token', '');",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{login_email}}\",\n  \"password\": \"{{login_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/v1/auth/login",
+            "description": "Defaults to the Accounts test user. Change login_email and login_password in the selected environment to switch test roles."
           },
           "response": []
         },
@@ -265,6 +200,9 @@
             }
           ],
           "request": {
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
             "header": [
               {
@@ -274,7 +212,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"{{accounts_email}}\",\n  \"password\": \"incorrect-password\"\n}",
+              "raw": "{\n  \"email\": \"{{test_accounts_email}}\",\n  \"password\": \"incorrect-password\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -306,6 +244,9 @@
             }
           ],
           "request": {
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
             "header": [
               {
@@ -347,6 +288,9 @@
             }
           ],
           "request": {
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
             "header": [
               {
@@ -356,7 +300,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"{{disabled_email}}\",\n  \"password\": \"{{disabled_password}}\" \n}",
+              "raw": "{\n  \"email\": \"{{test_disabled_email}}\",\n  \"password\": \"{{test_disabled_password}}\" \n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -429,7 +373,7 @@
           "response": []
         },
         {
-          "name": "Protected Route - Invalid Token",
+          "name": "Protected Route - Invalid Token Rejected",
           "event": [
             {
               "listen": "test",
@@ -464,37 +408,19 @@
           "response": []
         },
         {
-          "name": "Protected Route - Expired Token",
+          "name": "Refresh Access Token",
           "event": [
             {
-              "listen": "test",
+              "listen": "prerequest",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Expired token returns 401', function () { pm.response.to.have.status(401); });",
-                  "const envelope = pm.response.json();",
-                  "pm.test('Expired-token failure envelope', function () {",
-                  "  pm.expect(envelope.status).eql('failed');",
-                  "  pm.expect(envelope.responseCode).eql('102');",
-                  "  pm.expect(envelope.responseData).eql('');",
-                  "});"
+                  "const token = pm.environment.get('access_token');",
+                  "if (!token) throw new Error('Log in before refreshing the access token.');",
+                  "pm.environment.set('stale_access_token', token);"
                 ]
               }
-            }
-          ],
-          "request": {
-            "auth": { "type": "noauth" },
-            "method": "GET",
-            "header": [
-              { "key": "Authorization", "value": "Bearer invalid-token-for-401-test" }
-            ],
-            "url": "{{base_url}}/api/v1/auth/me"
-          },
-          "response": []
-        },
-        {
-          "name": "Refresh Access Token",
-          "event": [
+            },
             {
               "listen": "test",
               "script": {
@@ -511,15 +437,26 @@
                   "  pm.expect(envelope.responseData.token_type).eql('Bearer');",
                   "  pm.expect(envelope.responseData.expires_in).eql(900);",
                   "});",
+                  "const data = envelope.responseData;",
+                  "pm.test('Refresh issues a new access token', function () {",
+                  "  pm.expect(data.access_token).to.be.a('string').and.not.empty;",
+                  "  pm.expect(data.access_token).not.eql(pm.environment.get('stale_access_token'));",
+                  "});",
                   "pm.test('Refresh is not cached', function () {",
                   "  pm.expect(pm.response.headers.get('Cache-Control')).to.include('no-store');",
                   "});",
-                  "pm.environment.set('access_token', envelope.responseData.access_token);"
+                  "pm.environment.set('auth_token', data.access_token);",
+                  "pm.environment.set('access_token', data.access_token);",
+                  "if (data.user.role === 'Accounts') pm.environment.set('accounts_access_token', data.access_token);",
+                  "if (data.user.role === 'Operations') pm.environment.set('operations_access_token', data.access_token);"
                 ]
               }
             }
           ],
           "request": {
+            "auth": {
+              "type": "noauth"
+            },
             "method": "POST",
             "header": [
               {
@@ -537,6 +474,41 @@
               }
             },
             "url": "{{base_url}}/api/v1/auth/refresh"
+          },
+          "response": []
+        },
+        {
+          "name": "Protected Route - Stale Token After Refresh",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Superseded token returns HTTP 401', function () { pm.response.to.have.status(401); });",
+                  "const envelope = pm.response.json();",
+                  "pm.test('Stale-token failure envelope', function () {",
+                  "  pm.expect(envelope.status).eql('failed');",
+                  "  pm.expect(envelope.responseCode).eql('102');",
+                  "  pm.expect(envelope.responseData).eql('');",
+                  "  pm.expect(envelope.responseMessage).eql('Session expired or invalid');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{stale_access_token}}"
+              }
+            ],
+            "url": "{{base_url}}/api/v1/auth/me"
           },
           "response": []
         },
@@ -572,7 +544,8 @@
             },
             "method": "POST",
             "header": [],
-            "url": "{{base_url}}/api/v1/postbookings/{{booking_id}}/confirm-down-payment"
+            "url": "{{base_url}}/api/v1/postbookings/{{booking_id}}/confirm-down-payment",
+            "description": "Set booking_id to an existing PostBookingId in AwaitingDownPayment. A successful Accounts confirmation changes the case state; run once per case and choose a fresh case to repeat."
           },
           "response": []
         },
@@ -609,13 +582,25 @@
             },
             "method": "POST",
             "header": [],
-            "url": "{{base_url}}/api/v1/postbookings/{{booking_id}}/confirm-down-payment"
+            "url": "{{base_url}}/api/v1/postbookings/{{booking_id}}/confirm-down-payment",
+            "description": "Set booking_id to a positive PostBookingId. The Operations role check returns 403 before the payment handler and does not change case state."
           },
           "response": []
         },
         {
           "name": "Logout",
           "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.environment.get('access_token');",
+                  "if (!token) throw new Error('Log in before testing logout token invalidation.');",
+                  "pm.environment.set('logout_access_token', token);"
+                ]
+              }
+            },
             {
               "listen": "test",
               "script": {
@@ -628,6 +613,7 @@
                   "  pm.expect(envelope.responseCode).eql('000');",
                   "  pm.expect(envelope.responseData).to.be.an('object');",
                   "});",
+                  "pm.environment.unset('auth_token');",
                   "pm.environment.unset('access_token');",
                   "pm.environment.unset('accounts_access_token');",
                   "pm.environment.unset('operations_access_token');"
@@ -693,7 +679,10 @@
                 }
               }
             },
-            "url": "{{base_url}}/api/v1/auth/refresh"
+            "url": "{{base_url}}/api/v1/auth/refresh",
+            "auth": {
+              "type": "noauth"
+            }
           },
           "response": []
         }
@@ -735,6 +724,9 @@
             "method": "GET",
             "header": [],
             "url": "{{base_url}}/api/health",
+            "auth": {
+              "type": "noauth"
+            },
             "description": "Public health check. Starting the collection here generates a fresh QA tag and client data for the remaining requests."
           },
           "response": []
@@ -772,6 +764,9 @@
               }
             },
             "url": "{{base_url}}/api/v1/auth/login",
+            "auth": {
+              "type": "noauth"
+            },
             "description": "Sends malformed JSON to verify the API returns a standardized 400 rather than an internal error."
           },
           "response": [
@@ -804,6 +799,7 @@
                   "  const envelope = pm.response.json();",
                   "  pm.test('Login uses the standard response envelope', function () { pm.expect(envelope.status).to.eql('success'); pm.expect(envelope.responseCode).to.eql('000'); pm.expect(envelope.responseMessage).to.be.a('string'); });",
                   "  const data = envelope.responseData;",
+                  "  pm.environment.set('auth_token', data.access_token);",
                   "  pm.environment.set('access_token', data.access_token);",
                   "  pm.environment.set('accounts_access_token', data.access_token);",
                   "  pm.collectionVariables.set('userId', String(data.user.userId));",
@@ -826,7 +822,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"{{accounts_email}}\",\n  \"password\": \"{{accounts_password}}\"\n}",
+              "raw": "{\n  \"email\": \"{{test_accounts_email}}\",\n  \"password\": \"{{test_accounts_password}}\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -834,6 +830,9 @@
               }
             },
             "url": "{{base_url}}/api/v1/auth/login",
+            "auth": {
+              "type": "noauth"
+            },
             "description": "Set the password in the selected Postman environment. The test stores the short-lived access token in a collection variable and uses it as a Bearer token."
           },
           "response": [
@@ -937,11 +936,15 @@
                   "pm.test('Catalog request succeeds', function () { pm.response.to.have.status(200); });",
                   "if (pm.response.code === 200) {",
                   "  const data = pm.response.json().responseData;",
-                  "  const breed = (data.breeds || []).find(function (item) { return String(item.PetType).toLowerCase() === 'dog'; });",
+                  "  const breed = (data.breeds || []).find(function (x) { return String(x.PetType).toLowerCase() === 'dog'; });",
                   "  const vaccine = (data.vaccines || [])[0];",
                   "  pm.collectionVariables.set('breedId', breed ? String(breed.BreedId) : 'null');",
+                  "  pm.collectionVariables.set('breedName', breed ? breed.BreedName : '');",
                   "  pm.collectionVariables.set('vaccineName', vaccine ? vaccine.VaccineName : '');",
-                  "  pm.test('A dog breed is available for the test booking', function () { pm.expect(breed).to.exist; });",
+                  "  pm.test('Dog breed is available', function () { pm.expect(breed).to.exist; });",
+                  "  pm.test('Vaccine is available', function () { pm.expect(vaccine).to.exist; });",
+                  "  if (breed) { pm.environment.set('breed_id', String(breed.BreedId)); pm.environment.set('breed_name', breed.BreedName); }",
+                  "  if (vaccine) pm.environment.set('vaccine_name', vaccine.VaccineName);",
                   "}"
                 ]
               }
@@ -962,18 +965,21 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const tag = pm.collectionVariables.get('qaTag') || ('QA-TEST-' + Date.now());",
+                  "const tag = 'QA-POSTMAN-' + Date.now();",
                   "const breedValue = pm.collectionVariables.get('breedId');",
                   "const vaccineName = pm.collectionVariables.get('vaccineName');",
+                  "const email = 'qa-' + Date.now() + '-export@example.test';",
+                  "const phone = '+1' + String(Date.now()).slice(-10);",
                   "const vaccines = vaccineName ? [{ name: vaccineName, status: 'Unconfirmed' }] : [];",
                   "const body = {",
-                  "  client: { name: pm.collectionVariables.get('clientName') || (tag + ' Client'), phone: pm.collectionVariables.get('clientPhone') || '+15551234567', email: pm.collectionVariables.get('clientEmail') || ('qa-' + Date.now() + '@example.test'), address: 'QA test address' },",
-                  "  movementDirection: 'Export',",
-                  "  travelMode: 'InCabin',",
-                  "  travelPreferences: 'Postman QA run ' + tag,",
-                  "  pets: [{ petName: pm.collectionVariables.get('petName') || (tag + ' Pet'), petType: 'dog', breedId: breedValue && breedValue !== 'null' ? Number(breedValue) : null, vaccines: vaccines }]",
+                  "  client: { name: tag + ' Export Client', phone: phone, email: email, address: 'Postman QA fixture' },",
+                  "  movementDirection: 'Export', travelMode: 'InCabin', travelPreferences: tag,",
+                  "  pets: [{ petName: tag + ' Export Pet', petType: 'dog', breedId: breedValue && breedValue !== 'null' ? Number(breedValue) : null, vaccines: vaccines }]",
                   "};",
-                  "pm.collectionVariables.set('createBookingBody', JSON.stringify(body));"
+                  "pm.collectionVariables.set('qaTag', tag);",
+                  "pm.collectionVariables.set('clientName', body.client.name); pm.collectionVariables.set('clientEmail', email); pm.collectionVariables.set('clientPhone', phone);",
+                  "pm.collectionVariables.set('createBookingBody', JSON.stringify(body));",
+                  "pm.environment.set('workflow_run_id', tag); pm.environment.set('export_client_name', body.client.name); pm.environment.set('export_client_email', email);"
                 ]
               }
             },
@@ -985,10 +991,9 @@
                   "pm.test('Export Pre-Booking is created', function () { pm.response.to.have.status(201); });",
                   "if (pm.response.code === 201) {",
                   "  const data = pm.response.json().responseData;",
-                  "  pm.collectionVariables.set('preBookingId', String(data.preBookingId));",
-                  "  pm.collectionVariables.set('postBookingId', String(data.postBookingId));",
-                  "  pm.collectionVariables.set('caseRef', data.caseRef);",
-                  "  pm.test('Export creates a Post-Booking case', function () { pm.expect(data.postBookingId).to.be.a('number'); });",
+                  "  pm.collectionVariables.set('preBookingId', String(data.preBookingId)); pm.collectionVariables.set('postBookingId', String(data.postBookingId)); pm.collectionVariables.set('caseRef', data.caseRef);",
+                  "  pm.environment.set('export_pre_booking_id', String(data.preBookingId)); pm.environment.set('export_post_booking_id', String(data.postBookingId)); pm.environment.set('export_case_ref', data.caseRef || '');",
+                  "  pm.test('Export has linked case details', function () { pm.expect(Number(data.postBookingId)).to.be.above(0); pm.expect(data.caseRef).to.be.a('string').and.not.empty; });",
                   "}"
                 ]
               }
@@ -1012,7 +1017,7 @@
               }
             },
             "url": "{{base_url}}/api/v1/prebookings",
-            "description": "Creates one uniquely tagged client, Export Pre-Booking, pet, and any selected vaccine records. Uses a breed and vaccine selected from the preceding live catalogs request. To test Import behavior, duplicate this request and change movementDirection to Import; the response then has null postBookingId and caseRef."
+            "description": "Creates a uniquely tagged Export client, pre-booking, dog, catalog breed, and vaccine status. The API also creates linked PendingReview handover data. Writes persistent QA records; use an approved QA/local environment."
           },
           "response": [
             {
@@ -1032,6 +1037,90 @@
           ]
         },
         {
+          "name": "Verify Export appears on Dashboard before Import",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Dashboard returns HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { const data = pm.response.json().responseData;",
+                  "  pm.test('Dashboard groups are returned', function () { pm.expect(data.tiles).to.be.an('object'); pm.expect(data.needsAttention).to.be.an('array'); pm.expect(data.todayUpcoming).to.be.an('array'); pm.expect(data.monthPlanned).to.be.an('array'); });",
+                  "  const count = Number(data.tiles.PendingIntakeReview); pm.environment.set('dashboard_pending_before_import', String(count));",
+                  "  pm.test('Export contributes to intake review count', function () { pm.expect(count).to.be.above(0); });",
+                  "  pm.test('Export appears in Needs Attention', function () { pm.expect(data.needsAttention.some(function (x) { return Number(x.PreBookingId) === Number(pm.collectionVariables.get('preBookingId')); })).to.eql(true); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/dashboard",
+            "description": "Run after Export creation and before Import; captures the intake count for the exclusion check."
+          },
+          "response": []
+        },
+        {
+          "name": "Create QA Import Pre-Booking",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const tag = pm.collectionVariables.get('qaTag') || ('QA-POSTMAN-' + Date.now());",
+                  "const breedValue = pm.collectionVariables.get('breedId'); const vaccineName = pm.collectionVariables.get('vaccineName');",
+                  "const email = 'qa-' + Date.now() + '-import@example.test'; const phone = '+1' + String(Date.now() + 1).slice(-10);",
+                  "const vaccines = vaccineName ? [{ name: vaccineName, status: 'Pending' }] : [];",
+                  "const body = { client: { name: tag + ' Import Client', phone: phone, email: email, address: 'Postman QA fixture' },",
+                  "  movementDirection: 'Import', travelMode: 'InCabin', travelPreferences: 'Import QA ' + tag,",
+                  "  pets: [{ petName: tag + ' Import Pet', petType: 'dog', breedId: breedValue && breedValue !== 'null' ? Number(breedValue) : null, vaccines: vaccines }] };",
+                  "pm.collectionVariables.set('importClientName', body.client.name); pm.collectionVariables.set('importClientEmail', email); pm.collectionVariables.set('createImportBody', JSON.stringify(body));",
+                  "pm.environment.set('import_client_name', body.client.name); pm.environment.set('import_client_email', email);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Import Pre-Booking is created', function () { pm.response.to.have.status(201); });",
+                  "if (pm.response.code === 201) { const data = pm.response.json().responseData;",
+                  "  pm.collectionVariables.set('importPreBookingId', String(data.preBookingId)); pm.collectionVariables.set('importPostBookingId', String(data.postBookingId));",
+                  "  pm.environment.set('import_pre_booking_id', String(data.preBookingId));",
+                  "  pm.test('Import has no Post-Booking or case reference', function () { pm.expect(Number(data.preBookingId)).to.be.above(0); pm.expect(data.postBookingId).to.eql(null); pm.expect(data.caseRef).to.eql(null); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{createImportBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/v1/prebookings",
+            "description": "Creates a uniquely tagged Import with pet, catalog breed, and Pending vaccine status. Import creates no Post-Booking. Writes persistent QA records; use QA/local only."
+          },
+          "response": []
+        },
+        {
           "name": "List Pre-Bookings and capture IDs",
           "event": [
             {
@@ -1041,15 +1130,19 @@
                 "exec": [
                   "pm.test('Pre-Booking list succeeds', function () { pm.response.to.have.status(200); });",
                   "if (pm.response.code === 200) {",
-                  "  const data = pm.response.json().responseData;",
-                  "  const item = (data.items || []).find(function (row) { return row.ClientName === pm.collectionVariables.get('clientName'); });",
-                  "  pm.test('Created client appears in list', function () { pm.expect(item).to.exist; });",
-                  "  if (item) {",
-                  "    pm.collectionVariables.set('preBookingId', String(item.PreBookingId));",
-                  "    pm.collectionVariables.set('clientId', String(item.ClientId));",
-                  "    const pet = (data.pets || []).find(function (row) { return Number(row.PreBookingId) === Number(item.PreBookingId); });",
-                  "    if (pet) { pm.collectionVariables.set('petId', String(pet.PetId)); pm.collectionVariables.set('petType', String(pet.PetType).toLowerCase()); }",
+                  "  const data = pm.response.json().responseData; const items = data.items || []; const pets = data.pets || [];",
+                  "  const exp = items.find(function (x) { return x.ClientEmail === pm.collectionVariables.get('clientEmail'); });",
+                  "  const imp = items.find(function (x) { return x.ClientEmail === pm.collectionVariables.get('importClientEmail'); });",
+                  "  pm.test('Export appears at PendingReview', function () { pm.expect(exp).to.exist; pm.expect(exp && exp.PipelineStage).to.eql('PendingReview'); });",
+                  "  pm.test('Export pet, breed, and vaccine status are returned', function () { const rows = exp ? pets.filter(function (x) { return Number(x.PreBookingId) === Number(exp.PreBookingId); }) : []; pm.expect(rows.length).to.be.above(0); pm.expect(rows.some(function (x) { return x.BreedName === pm.collectionVariables.get('breedName'); })).to.eql(true); pm.expect(rows.some(function (x) { return x.VaccineName === pm.collectionVariables.get('vaccineName') && x.Status === 'Unconfirmed'; })).to.eql(true); });",
+                  "  if (exp) {",
+                  "    pm.collectionVariables.set('preBookingId', String(exp.PreBookingId)); pm.collectionVariables.set('clientId', String(exp.ClientId));",
+                  "    pm.environment.set('export_pre_booking_id', String(exp.PreBookingId)); pm.environment.set('client_id', String(exp.ClientId));",
+                  "    const pet = pets.find(function (x) { return Number(x.PreBookingId) === Number(exp.PreBookingId); });",
+                  "    if (pet) { pm.collectionVariables.set('petId', String(pet.PetId)); pm.collectionVariables.set('petType', String(pet.PetType).toLowerCase()); pm.environment.set('pet_id', String(pet.PetId)); }",
                   "  }",
+                  "  pm.test('Import appears at NotHandedOver without Post-Booking', function () { pm.expect(imp).to.exist; pm.expect(imp && imp.PipelineStage).to.eql('NotHandedOver'); pm.expect(imp && imp.PostBookingId).to.eql(null); });",
+                  "  if (imp) { pm.collectionVariables.set('importPreBookingId', String(imp.PreBookingId)); pm.collectionVariables.set('importPostBookingId', String(imp.PostBookingId)); pm.environment.set('import_pre_booking_id', String(imp.PreBookingId)); }",
                   "}"
                 ]
               }
@@ -1059,7 +1152,179 @@
             "method": "GET",
             "header": [],
             "url": "{{base_url}}/api/v1/prebookings",
-            "description": "Captures the database-generated client and pet IDs for subsequent requests."
+            "description": "Reads persisted Export and Import rows and their pets/vaccinations, then captures generated identifiers."
+          },
+          "response": []
+        },
+        {
+          "name": "Filter Pre-Bookings by PendingReview",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('PendingReview filter succeeds', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { const rows = pm.response.json().responseData.items || []; pm.test('Export is included and Import is excluded', function () { pm.expect(rows.some(function (x) { return Number(x.PreBookingId) === Number(pm.collectionVariables.get('preBookingId')); })).to.eql(true); pm.expect(rows.some(function (x) { return Number(x.PreBookingId) === Number(pm.collectionVariables.get('importPreBookingId')); })).to.eql(false); }); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/prebookings?stage=PendingReview"
+          },
+          "response": []
+        },
+        {
+          "name": "Filter Pre-Bookings by NotHandedOver",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('NotHandedOver filter succeeds', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { const rows = pm.response.json().responseData.items || []; pm.test('Import is included and Export is excluded', function () { pm.expect(rows.some(function (x) { return Number(x.PreBookingId) === Number(pm.collectionVariables.get('importPreBookingId')); })).to.eql(true); pm.expect(rows.some(function (x) { return Number(x.PreBookingId) === Number(pm.collectionVariables.get('preBookingId')); })).to.eql(false); }); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/prebookings?stage=NotHandedOver"
+          },
+          "response": []
+        },
+        {
+          "name": "Verify Import does not change Dashboard intake count",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Dashboard returns HTTP 200', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { const data = pm.response.json().responseData; const baseline = Number(pm.environment.get('dashboard_pending_before_import'));",
+                  "  pm.test('Import does not increment PendingIntakeReview', function () { pm.expect(Number(data.tiles.PendingIntakeReview)).to.eql(baseline); });",
+                  "  pm.test('Export remains in Needs Attention and Import is absent', function () { pm.expect(data.needsAttention.some(function (x) { return Number(x.PreBookingId) === Number(pm.collectionVariables.get('preBookingId')); })).to.eql(true); pm.expect(data.needsAttention.some(function (x) { return Number(x.PreBookingId) === Number(pm.collectionVariables.get('importPreBookingId')); })).to.eql(false); });",
+                  "  pm.test('Import is absent from operational schedule/planning', function () { pm.expect(data.todayUpcoming.some(function (x) { return Number(x.PreBookingId) === Number(pm.collectionVariables.get('importPreBookingId')); })).to.eql(false); pm.expect(data.monthPlanned.some(function (x) { return Number(x.PreBookingId) === Number(pm.collectionVariables.get('importPreBookingId')); })).to.eql(false); });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/dashboard"
+          },
+          "response": []
+        },
+        {
+          "name": "Reject invalid Pre-Booking payload",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Nonpositive breed ID returns HTTP 422', function () { pm.response.to.have.status(422); });",
+                  "const envelope = pm.response.json(); pm.test('Validation failure envelope is standardized', function () { pm.expect(envelope.status).to.eql('failed'); pm.expect(envelope.responseCode).to.eql('106'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"client\": { \"name\": \"Validation only\", \"phone\": \"+15551234567\", \"email\": \"validation-only@example.test\", \"address\": \"No record should be created\" },\n  \"movementDirection\": \"Import\",\n  \"travelMode\": \"InCabin\",\n  \"pets\": [{ \"petName\": \"Invalid breed\", \"petType\": \"dog\", \"breedId\": 0, \"vaccines\": [] }]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/v1/prebookings",
+            "description": "Schema validation fails before transaction work and leaves no data."
+          },
+          "response": []
+        },
+        {
+          "name": "Reject invalid breed and verify transaction rollback",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const email = 'qa-' + Date.now() + '-rollback@example.test'; const phone = '+1' + String(Date.now() + 2).slice(-10);",
+                  "pm.collectionVariables.set('rollbackClientEmail', email); pm.environment.set('rollback_client_email', email);",
+                  "const body = { client: { name: 'Rollback verification', phone: phone, email: email, address: 'No record should remain' }, movementDirection: 'Import', travelMode: 'InCabin', pets: [{ petName: 'Invalid breed pet', petType: 'dog', breedId: 2147483647, vaccines: [] }] };",
+                  "pm.collectionVariables.set('rollbackBody', JSON.stringify(body));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unknown breed causes a failed request', function () { pm.response.to.have.status(500); });",
+                  "const envelope = pm.response.json(); pm.test('Database error uses standard failure envelope', function () { pm.expect(envelope.status).to.eql('failed'); pm.expect(envelope.responseCode).to.eql('199'); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{rollbackBody}}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{base_url}}/api/v1/prebookings",
+            "description": "A positive but nonexistent breed ID fails after client insertion; the caller transaction must roll all writes back."
+          },
+          "response": []
+        },
+        {
+          "name": "Verify rollback left no Pre-Booking or client",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Pre-Booking list succeeds after rollback test', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) { const items = pm.response.json().responseData.items || []; pm.test('Failed transaction left no client/pre-booking row', function () { pm.expect(items.some(function (x) { return x.ClientEmail === pm.collectionVariables.get('rollbackClientEmail'); })).to.eql(false); }); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{base_url}}/api/v1/prebookings"
           },
           "response": []
         },
@@ -1095,27 +1360,6 @@
             },
             "url": "{{base_url}}/api/v1/prebookings/{{preBookingId}}/pets/{{petId}}/vaccinations",
             "description": "Uses the vaccine selected from the live catalog. If the catalog is empty, skip this request."
-          },
-          "response": []
-        },
-        {
-          "name": "Filter Pre-Bookings by PendingReview",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Stage filter request succeeds', function () { pm.response.to.have.status(200); });",
-                  "if (pm.response.code === 200) { pm.test('Current Export case is in PendingReview', function () { pm.expect((pm.response.json().responseData.items || []).some(function (row) { return Number(row.PreBookingId) === Number(pm.collectionVariables.get('preBookingId')); })).to.eql(true); }); }"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": "{{base_url}}/api/v1/prebookings?stage=PendingReview"
           },
           "response": []
         }
@@ -1226,7 +1470,8 @@
             }
           ]
         }
-      ]
+      ],
+      "description": "Optional Export-only stage progression. Requires the Export case created by folder 01; approval/payment calls change workflow state. Imports are intentionally excluded."
     },
     {
       "name": "03 - Post-Booking modules",
@@ -1469,7 +1714,8 @@
           },
           "response": []
         }
-      ]
+      ],
+      "description": "Optional later-stage Export modules. Run after intake/payment progression; these requests create or update operational data and are intentionally absent from the initial handover collection."
     },
     {
       "name": "04 - Verify and sign out",
@@ -1533,11 +1779,23 @@
           "name": "Logout",
           "event": [
             {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const token = pm.environment.get('access_token');",
+                  "if (!token) throw new Error('Log in before testing logout token invalidation.');",
+                  "pm.environment.set('logout_access_token', token);"
+                ]
+              }
+            },
+            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('Logout succeeds', function () { pm.response.to.have.status(200); });",
+                  "pm.environment.unset('auth_token');",
                   "pm.environment.unset('access_token');",
                   "pm.environment.unset('accounts_access_token');",
                   "pm.environment.unset('operations_access_token');"
@@ -1560,14 +1818,29 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Missing bearer token is rejected', function () { pm.response.to.have.status(401); });"
+                  "pm.test('Logged-out token returns HTTP 401', function () { pm.response.to.have.status(401); });",
+                  "const envelope = pm.response.json();",
+                  "pm.test('Logged-out token failure envelope', function () {",
+                  "  pm.expect(envelope.status).eql('failed');",
+                  "  pm.expect(envelope.responseCode).eql('102');",
+                  "  pm.expect(envelope.responseData).eql('');",
+                  "  pm.expect(envelope.responseMessage).eql('Session expired or invalid');",
+                  "});"
                 ]
               }
             }
           ],
           "request": {
+            "auth": {
+              "type": "noauth"
+            },
             "method": "GET",
-            "header": [],
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{logout_access_token}}"
+              }
+            ],
             "url": "{{base_url}}/api/v1/auth/me"
           },
           "response": []

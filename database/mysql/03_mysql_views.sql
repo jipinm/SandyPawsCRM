@@ -1,5 +1,3 @@
-USE `SandyPawsCRM`;
-
 DROP FUNCTION IF EXISTS `fn_CaseReference`;
 DELIMITER //
 CREATE FUNCTION `fn_CaseReference`(`PostBookingId` INT)

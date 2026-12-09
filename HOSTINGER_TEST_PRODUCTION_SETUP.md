@@ -2,7 +2,7 @@
 
 This package is for a Hostinger Manager QA / test-production deployment of:
 
-- MariaDB/MySQL database: `sandypawscrm`
+- MariaDB/MySQL database: use the exact database name assigned in Hostinger hPanel
 - Backend: Express/Node.js in `backend/`
 - Frontend: React/Vite static build in `frontend/dist/`
 - Postman collection: `docs/SandyPaws-CRM.postman_collection.json`
@@ -12,14 +12,16 @@ This package is for a Hostinger Manager QA / test-production deployment of:
 
 ### Server requirements
 
-Use Node.js 20 LTS or newer for the backend and frontend build.
+Use Node.js 22.x for the backend and frontend build.
+
+After preparing `SandyPawsCRM-build-upload`, run `.\package-hostinger.ps1` from the source workspace to create a zip. It excludes local `.env` files, native `node_modules`, and private keys while checking that the backend, frontend, and SQL deployment files are included. Use `-Force` only when intentionally replacing an existing zip.
 
 The repository requires:
 
-- Backend entry point: `backend/dist/server.js`
+- Backend entry point: `backend/server.js` (loads `backend/dist/server.js`)
 - Backend build: `npm run build`
-- Backend start: `npm run start`
-- Backend package script: `node dist/server.js`
+- Backend start: `npm start` (or `node server.js` from `backend/`)
+- Compiled entry point: `node dist/server.js` from `backend/`
 - Frontend build: `cd frontend && npm run build`
 - Static output: `frontend/dist/`
 - MariaDB: 10.4 or a compatible MariaDB/MySQL server
@@ -61,21 +63,24 @@ Alternatively, in Hostinger hPanel Git deployment, configure:
 
 After cloning or deploying the repository, create `backend/.env` from the safe template, import the database files in the migration order below, then install/build/seed both projects:
 
+Replace `YOUR_DATABASE_NAME` in the examples with the exact database name assigned in Hostinger hPanel.
+
 ```bash
 cd /path/to/SandyPawsCRM
 cp backend/.env.production.example backend/.env
 chmod 600 backend/.env
 # Edit backend/.env with the database credentials and unique QA passwords.
 
-mysql -u root -p sandypawscrm < database/mysql/01_mysql_ddl.sql
-mysql -u root -p sandypawscrm < database/mysql/02_mysql_seed.sql
-mysql -u root -p sandypawscrm < database/mysql/02b_mysql_petname_migration.sql
-mysql -u root -p sandypawscrm < database/mysql/03_mysql_views.sql
-mysql -u root -p sandypawscrm < database/mysql/04_mysql_procedures.sql
-mysql -u root -p sandypawscrm < database/mysql/05_mysql_triggers.sql
-mysql -u root -p sandypawscrm < database/mysql/06_mysql_auth_refresh.sql
+mysql -u root -p YOUR_DATABASE_NAME < database/mysql/01_mysql_ddl.sql
+mysql -u root -p YOUR_DATABASE_NAME < database/mysql/02_mysql_seed.sql
+mysql -u root -p YOUR_DATABASE_NAME < database/mysql/02b_mysql_petname_migration.sql
+mysql -u root -p YOUR_DATABASE_NAME < database/mysql/03_mysql_views.sql
+mysql -u root -p YOUR_DATABASE_NAME < database/mysql/04_mysql_procedures.sql
+mysql -u root -p YOUR_DATABASE_NAME < database/mysql/05_mysql_triggers.sql
+mysql -u root -p YOUR_DATABASE_NAME < database/mysql/06_mysql_users_active.sql
 
 cd backend
+# Run npm ci on Hostinger Node 22.x; do not upload platform-specific node_modules.
 npm ci
 npm run build
 npm run seed:qa
@@ -127,7 +132,7 @@ Open MariaDB/MySQL CLI using the Hostinger database administrator account.
 ### Create database
 
 ```sql
-CREATE DATABASE IF NOT EXISTS sandypawscrm
+CREATE DATABASE IF NOT EXISTS YOUR_DATABASE_NAME
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 ```
@@ -141,7 +146,7 @@ CREATE USER IF NOT EXISTS 'sandy_paws_app'@'localhost'
   IDENTIFIED BY 'REPLACE_WITH_UNIQUE_STAGING_PASSWORD';
 
 GRANT SELECT, INSERT, UPDATE, DELETE, EXECUTE, SHOW VIEW
-  ON sandypawscrm.*
+  ON YOUR_DATABASE_NAME.*
   TO 'sandy_paws_app'@'localhost';
 
 FLUSH PRIVILEGES;
@@ -154,7 +159,7 @@ CREATE USER IF NOT EXISTS 'sandy_paws_app'@'127.0.0.1'
   IDENTIFIED BY 'REPLACE_WITH_UNIQUE_STAGING_PASSWORD';
 
 GRANT SELECT, INSERT, UPDATE, DELETE, EXECUTE, SHOW VIEW
-  ON sandypawscrm.*
+  ON YOUR_DATABASE_NAME.*
   TO 'sandy_paws_app'@'127.0.0.1';
 ```
 
@@ -163,13 +168,13 @@ GRANT SELECT, INSERT, UPDATE, DELETE, EXECUTE, SHOW VIEW
 From the repository root, run from the server shell:
 
 ```bash
-mysql -u root -p sandypawscrm < database/mysql/01_mysql_ddl.sql
-mysql -u root -p sandypawscrm < database/mysql/02_mysql_seed.sql
-mysql -u root -p sandypawscrm < database/mysql/02b_mysql_petname_migration.sql
-mysql -u root -p sandypawscrm < database/mysql/03_mysql_views.sql
-mysql -u root -p sandypawscrm < database/mysql/04_mysql_procedures.sql
-mysql -u root -p sandypawscrm < database/mysql/05_mysql_triggers.sql
-mysql -u root -p sandypawscrm < database/mysql/06_mysql_auth_refresh.sql
+mysql -u root -p YOUR_DATABASE_NAME < database/mysql/01_mysql_ddl.sql
+mysql -u root -p YOUR_DATABASE_NAME < database/mysql/02_mysql_seed.sql
+mysql -u root -p YOUR_DATABASE_NAME < database/mysql/02b_mysql_petname_migration.sql
+mysql -u root -p YOUR_DATABASE_NAME < database/mysql/03_mysql_views.sql
+mysql -u root -p YOUR_DATABASE_NAME < database/mysql/04_mysql_procedures.sql
+mysql -u root -p YOUR_DATABASE_NAME < database/mysql/05_mysql_triggers.sql
+mysql -u root -p YOUR_DATABASE_NAME < database/mysql/06_mysql_users_active.sql
 ```
 
 Do not rerun `01_mysql_ddl.sql` against a database that already has the tables unless the deployment intentionally starts from a clean database.
@@ -177,25 +182,24 @@ Do not rerun `01_mysql_ddl.sql` against a database that already has the tables u
 Verify:
 
 ```sql
-USE sandypawscrm;
+USE YOUR_DATABASE_NAME;
 
 SELECT COUNT(*) AS table_count
 FROM information_schema.TABLES
-WHERE TABLE_SCHEMA = 'sandypawscrm';
+WHERE TABLE_SCHEMA = 'YOUR_DATABASE_NAME';
 
 SHOW FULL TABLES;
 
 SELECT ROUTINE_TYPE, ROUTINE_NAME
 FROM information_schema.ROUTINES
-WHERE ROUTINE_SCHEMA = 'sandypawscrm';
+WHERE ROUTINE_SCHEMA = 'YOUR_DATABASE_NAME';
 
 SHOW TRIGGERS;
 
-SHOW CREATE TABLE RefreshSessions;
 DESCRIBE Users;
 ```
 
-The database must contain `RefreshSessions`, `Users.IsActive`, and the existing Phase 1 tables/views/procedures/triggers.
+The database must contain `Users.IsActive` and the existing Phase 1 tables/views/procedures/triggers. The `06_mysql_users_active.sql` migration also drops the former `RefreshSessions` table if it exists.
 
 ### Seed QA users and booking
 
@@ -243,7 +247,7 @@ Record that value in `SandyPaws_Production.postman_environment.json`.
 Verify manually:
 
 ```sql
-USE sandypawscrm;
+USE YOUR_DATABASE_NAME;
 
 SELECT UserId,Email,Role,IsActive
 FROM Users
@@ -287,7 +291,7 @@ TRUST_PROXY=true
 
 DB_SERVER=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=sandypawscrm
+DB_DATABASE=YOUR_DATABASE_NAME
 DB_USER=sandy_paws_app
 DB_PASSWORD=<unique-staging-db-password>
 
@@ -317,7 +321,7 @@ cd backend
 npm ci
 npm run build
 npm prune --omit=dev
-npm run start
+npm start
 ```
 
 Do not set `JWT_EXPIRES_IN`; the source fixes the access lifetime to 900 seconds.
@@ -335,8 +339,8 @@ For Hostinger Node.js App Selector:
 
 - Application mode: Production
 - Working directory: `/path/to/repository/backend`
-- Startup command: `npm run start`
-- Node.js version: 20 LTS or newer
+- Startup command: `npm start`
+- Node.js version: 22.x
 - Port: use the Hostinger-assigned/forwarded port or set `PORT=4000` consistently
 - Environment variables: copy every key from `backend/.env.production.example`
 - Restart policy: enabled
@@ -542,7 +546,7 @@ Verify:
 
 - `DB_HOST`/`DB_SERVER` is reachable from Node
 - `DB_PORT=3306`
-- database name is `sandypawscrm`
+- `DB_DATABASE` matches the exact database name assigned in Hostinger hPanel
 - app account Host is `localhost`, `127.0.0.1`, or the actual Hostinger hostname
 - privileges include `EXECUTE` for stored procedures
 
@@ -555,7 +559,7 @@ Check imports and privileges:
 ```sql
 SELECT ROUTINE_TYPE,ROUTINE_NAME
 FROM information_schema.ROUTINES
-WHERE ROUTINE_SCHEMA='sandypawscrm';
+WHERE ROUTINE_SCHEMA='YOUR_DATABASE_NAME';
 
 SHOW FULL TABLES
 WHERE Table_type='VIEW';
@@ -566,6 +570,6 @@ If a view/procedure is missing, rerun only the missing migration file and verify
 ### PM2 or Hostinger App Selector
 
 - PM2: use `ecosystem.config.cjs`
-- App Selector: use `npm run start`
-- Always run `npm run build` before starting `dist/server.js`
+- App Selector: use `npm start`
+- Always run `npm run build` before starting `server.js` or `dist/server.js`
 - Keep `dist/` as the runtime backend output

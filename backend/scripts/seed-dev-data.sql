@@ -1,5 +1,3 @@
-USE sandypawscrm;
-
 INSERT IGNORE INTO Breeds (PetType,BreedName) VALUES
   ('Dog','Labrador Retriever'),
   ('Dog','Golden Retriever'),
